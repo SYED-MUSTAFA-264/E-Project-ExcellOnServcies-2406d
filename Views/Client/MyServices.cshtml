@@ -1,0 +1,82 @@
+﻿@model IEnumerable<Excell_On_Services.Models.ClientService>
+
+@{
+    ViewData["Title"] = "MyServices";
+    Layout = "~/Views/Shared/_ClientLayout.cshtml";
+}
+
+<style>
+    .table tbody tr td {
+        background-color: #191c24 !important;
+        color: #ffffff !important;
+        border-color: #2c2e33 !important;
+    }
+
+    .table-hover tbody tr:hover td {
+        background-color: #000000 !important;
+        color: #ffffff !important;
+        cursor: pointer;
+    }
+
+    .table thead th {
+        color: #6c7293 !important;
+        border-bottom: 1px solid #2c2e33;
+    }
+</style>
+
+<h1 class="text-center mb-4">My Services</h1>
+
+<div class="row">
+    <div class="col-md-12 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+
+                <h4 class="card-title">All My Services</h4>
+                <p class="card-description">List of services assigned to you</p>
+
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Client</th>
+                                <th>Service</th>
+                                <th>Employees Required</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.Client.ClientName</td>
+                                    <td>@item.Service.ServiceName</td>
+                                    <td>@item.EmployeesRequired</td>
+                                    <td>@item.StartDate.ToShortDateString()</td>
+                                    <td>@item.EndDate.ToShortDateString()</td>
+
+                                    <td>
+                                        @if (item.Status == "Active")
+                                        {
+                                            <span class="badge badge-success">Active</span>
+                                        }
+                                        else if (item.Status == "Completed")
+                                        {
+                                            <span class="badge badge-info">Completed</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-warning">Inactive</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

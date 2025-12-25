@@ -1,0 +1,148 @@
+﻿@model Excell_On_Services.Models.CallLog
+
+@{
+    ViewData["Title"] = "Add Call Log";
+    Layout = "~/Views/Shared/_EmployeeLayout.cshtml"; // Use Employee layout
+}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.5.0/css/flag-icon.min.css" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<h1 style="text-align:center; margin-bottom:20px;">Add New Call Log</h1>
+
+<div class="row justify-content-center">
+    <div class="col-md-9 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Call Log Details</h4>
+                <p class="card-description">Fill in the call log information</p>
+
+                <form asp-action="AddCallLog" method="post" class="forms-sample">
+                    @Html.AntiForgeryToken()
+
+                    <!-- Client -->
+                    <div class="form-group">
+                        <label asp-for="ClientId" class="control-label" style="color:white;">Select Client</label>
+                        <select asp-for="ClientId" class="form-control" asp-items="ViewBag.ClientId" style="color:white;">
+                            <option value="">-- Select Client --</option>
+                        </select>
+                        <span asp-validation-for="ClientId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Customer Name -->
+                    <div class="form-group">
+                        <label asp-for="CustomerName" class="control-label" style="color:white;">Customer Name</label>
+                        <input asp-for="CustomerName" class="form-control" style="color:white;" />
+                        <span asp-validation-for="CustomerName" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="CustomerPhone" class="control-label" style="color:white;">Customer Phone</label>
+
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text" style="background-color: #2A3038; border: 1px solid #2c2e33; border-right: none; color: white;">
+                                    <i id="customerFlag" class="flag-icon flag-icon-pk" style="font-size: 1.2em;"></i>
+                                </span>
+                            </div>
+
+                            <input asp-for="CustomerPhone"
+                                   id="customerPhoneInput"
+                                   class="form-control"
+                                   placeholder="+92 300 1234567"
+                                   style="color: white; background-color: #2A3038; border: 1px solid #2c2e33; border-left: none; padding-left: 10px;" />
+                        </div>
+
+                        <span asp-validation-for="CustomerPhone" class="text-danger"></span>
+                    </div>
+
+                    <!-- Issue Description -->
+                    <div class="form-group">
+                        <label asp-for="IssueDescription" class="control-label" style="color:white;">Issue Description</label>
+                        <textarea asp-for="IssueDescription" class="form-control" style="color:white;"></textarea>
+                        <span asp-validation-for="IssueDescription" class="text-danger"></span>
+                    </div>
+
+                    <!-- Service Type -->
+                    <div class="form-group">
+                        <label asp-for="ServiceType" class="control-label" style="color:white;">Service Type</label>
+                        <select asp-for="ServiceType" class="form-control" style="color:white;">
+                            <option>Inbound</option>
+                            <option>Outbound</option>
+                            <option>Telemarketing</option>
+                        </select>
+                        <span asp-validation-for="ServiceType" class="text-danger"></span>
+                    </div>
+
+                    <!-- Employee -->
+                    <div class="form-group">
+                        <label asp-for="EmployeeId" class="control-label" style="color:white;">Handled By</label>
+                        <select asp-for="EmployeeId" class="form-control" asp-items="ViewBag.EmployeeId" style="color:white;">
+                            <option value="">-- Select Employee --</option>
+                        </select>
+                        <span asp-validation-for="EmployeeId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Call Date & Time -->
+                    <div class="form-group">
+                        <label asp-for="CallDateTime" class="control-label" style="color:white;">Call Date & Time</label>
+                        <input asp-for="CallDateTime" type="datetime-local" class="form-control" style="color:white;" />
+                        <span asp-validation-for="CallDateTime" class="text-danger"></span>
+                    </div>
+
+                    <!-- Call Duration -->
+                    <div class="form-group">
+                        <label asp-for="CallDuration" class="control-label" style="color:white;">Call Duration (minutes)</label>
+                        <input asp-for="CallDuration" class="form-control" style="color:white;" type="number" />
+                        <span asp-validation-for="CallDuration" class="text-danger"></span>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="form-group">
+                        <label asp-for="Status" class="control-label" style="color:white;">Status</label>
+                        <select asp-for="Status" class="form-control" style="color:white;">
+                            <option>Resolved</option>
+                            <option>Pending</option>
+                            <option>Escalated</option>
+                        </select>
+                        <span asp-validation-for="Status" class="text-danger"></span>
+                    </div>
+
+                    <!-- Buttons -->
+                    <button type="submit" class="btn btn-primary mr-2">Save</button>
+                    <a asp-action="ShowCallLogs" class="btn btn-dark">Cancel</a>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+
+        var phoneInput = $('#customerPhoneInput');
+        var flagIcon = $('#customerFlag');
+
+        phoneInput.on('input', function () {
+            var inputVal = $(this).val().trim();
+
+            flagIcon.attr('class', 'flag-icon');
+
+            
+            if (inputVal.startsWith('+91') || inputVal.startsWith('91')) {
+                flagIcon.addClass('flag-icon-in');
+            }
+            else if (inputVal.startsWith('+1') || inputVal.startsWith('1')) {
+                flagIcon.addClass('flag-icon-us'); 
+            }
+            else if (inputVal.startsWith('+44') || inputVal.startsWith('44')) {
+                flagIcon.addClass('flag-icon-gb'); 
+            }
+            else {
+              
+                flagIcon.addClass('flag-icon-pk');
+            }
+        });
+
+
+        phoneInput.trigger('input');
+    });
+</script>

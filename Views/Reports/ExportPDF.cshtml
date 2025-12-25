@@ -1,0 +1,36 @@
+﻿@model IEnumerable<Excell_On_Services.Models.Payment>
+@{
+    ViewData["Title"] = "Export PDF";
+    Layout = null; // PDF ke liye layout na lagaye
+}
+
+<h2>Payments Report</h2>
+<table border="1" cellpadding="5" cellspacing="0" width="100%">
+    <thead>
+        <tr style="background-color:#f2f2f2;">
+            <th>Client Name</th>
+            <th>Service Name</th>
+            <th>Employees Used</th>
+            <th>Total Days</th>
+            <th>Rate Per Day</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+            <th>Created At</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.Client.ClientName</td>
+                <td>@p.ClientService.Service.ServiceName</td>
+                <td>@p.EmployeesUsed</td>
+                <td>@p.TotalDays</td>
+                <td>$@p.RatePerDay</td>
+                <td>$@p.TotalAmount</td>
+                <td>@p.Status</td>
+                <td>@p.CreatedAt.ToString("dd-MM-yyyy")</td>
+            </tr>
+        }
+    </tbody>
+</table>

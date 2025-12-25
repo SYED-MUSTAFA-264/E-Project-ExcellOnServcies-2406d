@@ -1,0 +1,478 @@
+﻿@model IEnumerable<Excell_On_Services.Models.Payment>
+
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+@functions {
+    public string GetFlagCode(string phoneNumber)
+    {
+        if (string.IsNullOrEmpty(phoneNumber)) return "unknown";
+
+        // Spaces remove karein taake matching sahi ho
+        phoneNumber = phoneNumber.Replace(" ", "").Trim();
+
+        // Pakistan Logic (Supports +92, 0300, 92300)
+        if (phoneNumber.StartsWith("+92") || phoneNumber.StartsWith("92") || phoneNumber.StartsWith("03"))
+        {
+            return "pk";
+        }
+
+        // Other Countries
+        if (phoneNumber.StartsWith("+1")) return "us";  // USA
+        if (phoneNumber.StartsWith("+44")) return "gb"; // UK
+        if (phoneNumber.StartsWith("+971") || phoneNumber.StartsWith("05")) return "ae"; // UAE
+        if (phoneNumber.StartsWith("+91")) return "in"; // India
+        if (phoneNumber.StartsWith("+49")) return "de"; // Germany
+
+        return "unknown"; // Default
+    }
+}
+<!-- partial -->
+<div class="row">
+
+    <div class="col-xl-4 col-sm-6 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-9">
+                        <div class="d-flex align-items-center align-self-start">
+                            <h3 class="mb-0">@ViewBag.TotalClients</h3>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="icon icon-box-primary">
+                            <span class="mdi mdi-account-multiple icon-item"></span>
+                        </div>
+                    </div>
+                </div>
+                <h6 class="text-muted font-weight-normal">Total Clients</h6>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4 col-sm-6 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-9">
+                        <div class="d-flex align-items-center align-self-start">
+                            <h3 class="mb-0">@ViewBag.TotalServicesAssigned</h3>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="icon icon-box-success">
+                            <span class="fa fa-tasks icon-item"></span>
+                        </div>
+                    </div>
+                </div>
+                <h6 class="text-muted font-weight-normal">Total Services Assigned</h6>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4 col-sm-6 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-9">
+                        <div class="d-flex align-items-center align-self-start">
+                            <h3 class="mb-0">@ViewBag.TotalEmployees</h3>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="icon icon-box-warning">
+                            <span class="mdi mdi-account-tie icon-item"></span>
+                        </div>
+                    </div>
+                </div>
+                <h6 class="text-muted font-weight-normal">Total Employees</h6>
+            </div>
+        </div>
+    </div>
+    </div>
+<div class="row">
+
+    <div class="col-xl-4 col-sm-6 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-9">
+                        <div class="d-flex align-items-center align-self-start">
+                            <h3 class="mb-0">@ViewBag.CompletedWork</h3>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="icon icon-box-success">
+                            <span class="mdi mdi-clipboard-check icon-item"></span>
+                        </div>
+                    </div>
+                </div>
+                <h6 class="text-muted font-weight-normal">Completed Work</h6>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="col-xl-4 col-sm-6 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-9">
+                        <div class="d-flex align-items-center align-self-start">
+                            <h3 class="mb-0">@ViewBag.PendingWork</h3>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="icon icon-box-warning">
+                            <span class="mdi mdi-timer-sand icon-item"></span>
+                        </div>
+                    </div>
+                </div>
+                <h6 class="text-muted font-weight-normal">Pending Work</h6>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4 col-sm-6 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-9">
+                        <div class="d-flex align-items-center align-self-start">
+                            <h3 class="mb-0">$@ViewBag.TotalRevenueGenerated</h3>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="icon icon-box-danger">
+                            <span class="mdi mdi-cash-multiple icon-item"></span>
+                        </div>
+                    </div>
+                </div>
+                <h6 class="text-muted font-weight-normal">Total Revenue Generated</h6>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+       
+          
+        
+<div class="row">
+    <div class="col-12 grid-margin">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Order Status (Recent Payments)</h4>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <div class="form-check form-check-muted m-0">
+                                        <label class="form-check-label">
+                                            <input type="checkbox" class="form-check-input">
+                                        </label>
+                                    </div>
+                                </th>
+                                <th> Client Name </th>
+                                <th> Service Name </th>
+                                <th> Emp. Used </th>
+                                <th> Service Amount </th>
+                                <th> Total Amount </th>
+                                <th> Start Date </th>
+                                <th> End Date </th>
+                                <th> Status </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="form-check form-check-muted m-0">
+                                                <label class="form-check-label">
+                                                    <input type="checkbox" class="form-check-input">
+                                                </label>
+                                            </div>
+                                        </td>
+                                        <td>
+                                       
+                                            <span class="pl-2">
+                                                @(item.Client != null ? item.Client.ClientName : "Unknown")
+                                            </span>
+                                        </td>
+                                        <td>
+                                            @(item.ClientService != null && item.ClientService.Service != null
+                                                                                ? item.ClientService.Service.ServiceName
+                                                                                : "N/A")
+                                        </td>
+
+                                        <td> @item.EmployeesUsed </td>
+
+                                        <td> @item.RatePerDay.ToString("N0") </td>
+
+                                        <td> @item.TotalAmount.ToString("N0") </td>
+
+                                        <td>
+                                            @(item.ClientService?.StartDate.ToString("dd MMM yyyy") ?? "N/A")
+                                        </td>
+
+                                        <td>
+                                            @(item.ClientService?.EndDate.ToString("dd MMM yyyy") ?? "N/A")
+                                        </td>
+
+                                        <td>
+                                            @if (item.Status == "Paid" || item.Status == "Approved")
+                                            {
+                                                <div class="badge badge-outline-success">Approved</div>
+                                            }
+                                            else if (item.Status == "Pending")
+                                            {
+                                                <div class="badge badge-outline-warning">Pending</div>
+                                            }
+                                            else if (item.Status == "Rejected")
+                                            {
+                                                <div class="badge badge-outline-danger">Rejected</div>
+                                            }
+                                            else
+                                            {
+                                                <div class="badge badge-outline-secondary">@item.Status</div>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="9" class="text-center">No payment records found.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-lg-12 grid-margin stretch-card">
+        <div class="card" style="background-color: #191c24;">
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h4 class="card-title" style="color: white;">Earnings Overview</h4>
+                        <h3 id="totalRevenueDisplay" class="font-weight-bold" style="color: #0090e7;">$0</h3>
+                    </div>
+
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-primary" onclick="loadChartData('today', this)">Today</button>
+                        <button type="button" class="btn btn-outline-primary" onclick="loadChartData('weekly', this)">Weekly</button>
+                        <button type="button" class="btn btn-outline-primary" onclick="loadChartData('monthly', this)">Monthly</button>
+                        <button type="button" class="btn btn-outline-primary" onclick="loadChartData('yearly', this)">Yearly</button>
+                    </div>
+                </div>
+
+                <div id="earningChart" style="height: 350px;"></div>
+
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* Active button styling */
+        .active-filter {
+            background-color: #0090e7 !important; /* Button active color bhi blue kiya */
+            border-color: #0090e7 !important;
+            color: white !important;
+        }
+        /* Inactive buttons on dark theme */
+        .btn-outline-primary {
+            border-color: #0090e7;
+            color: #0090e7;
+        }
+
+            .btn-outline-primary:hover {
+                background-color: #0090e7;
+                border-color: #0090e7;
+            }
+    </style>
+   </div>    
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Visitors by Countries</h4>
+                <div class="row">
+                    <div class="col-md-5">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Country</th>
+                                        <th>Client</th>
+                                        <th class="text-right">No.</th>
+                                        <th class="text-right">Service</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model != null && Model.Any())
+                                    {
+                                        int count = 1;
+
+                                        @foreach (var item in Model.Reverse().Take(6))
+                                        {
+                                            var phone = item.Client != null ? item.Client.Phone : "";
+                                            var clientName = item.Client != null ? item.Client.ClientName : "Unknown";
+                                            var serviceName = item.ClientService != null && item.ClientService.Service != null
+                                            ? item.ClientService.Service.ServiceName
+                                            : "N/A";
+
+                                            <tr>
+                                                <td>
+                                                    <i class="flag-icon flag-icon-pk" title="@phone" style="font-size:1.2em;"></i>
+                                                </td>
+                                                <td>
+                                                    @clientName
+                                                </td>
+                                                <td class="text-right text-muted">
+                                                    #@count
+                                                </td>
+                                                <td class="text-right font-weight-medium">
+                                                    @serviceName
+                                                </td>
+                                            </tr>
+
+                                            count++;
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="4" class="text-center">No visitors found.</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="col-md-7">
+                        <div id="audience-map" class="vector-map"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+
+<script>
+    var chart; // Global chart variable
+
+    // 1. Chart Options Setup
+    var options = {
+        series: [{
+            name: 'Revenue',
+            data: []
+        }],
+        chart: {
+            type: 'area',
+            height: 350,
+            toolbar: { show: false },
+            background: 'transparent',
+            foreColor: '#ffffff' // Pure chart ke text ka default color white
+        },
+        dataLabels: { enabled: false },
+        stroke: { curve: 'smooth', width: 3 }, // Line thodi moti ki hai
+        fill: {
+            type: 'gradient',
+            gradient: {
+                shadeIntensity: 1,
+                opacityFrom: 0.7,
+                opacityTo: 0.1,
+                stops: [0, 90, 100]
+            }
+        },
+        xaxis: {
+            categories: [],
+            axisBorder: { show: false },
+            axisTicks: { show: false }
+        },
+        yaxis: {
+            tickAmount: 4, // Y-axis par kam labels dikhayega taake saaf lage
+            labels: {
+                 formatter: function(val) {
+                     return val.toLocaleString(); // Numbers ko comma ke sath dikhayega (e.g., 1,000)
+                 }
+            }
+        },
+        // ----- YAHAN CHANGE KIYA HAI COLOR -----
+        colors: ['#0090e7'], // <-- Green (#00d25b) ko hata kar Blue (#0090e7) kar diya
+        // ---------------------------------------
+        grid: {
+            borderColor: '#2c2e33', // Dark grid lines
+            strokeDashArray: 4, // Dotted lines achi lagti hain
+            xaxis: { lines: { show: false } }
+        },
+        tooltip: {
+            theme: 'dark',
+            y: { formatter: function (val) { return "$ " + val.toLocaleString() } }
+        }
+    };
+
+    // 2. Initialize Chart
+    $(document).ready(function() {
+        chart = new ApexCharts(document.querySelector("#earningChart"), options);
+        chart.render();
+
+        // Page load hote hi default 'Weekly' data load karein
+        // Aur weekly button ko active karein
+        let defaultBtn = $("button[onclick*='weekly']");
+        loadChartData('weekly', defaultBtn[0]);
+    });
+
+    // 3. Function to Fetch Data from Controller
+    function loadChartData(period, btnElement) {
+
+        // Button highlight logic (Bootstrap classes remove karke custom class add ki)
+        $('.btn-group button').removeClass('active-filter btn-primary').addClass('btn-outline-primary');
+        $(btnElement).removeClass('btn-outline-primary').addClass('active-filter');
+
+        // AJAX Call to Controller
+        $.ajax({
+            url: '/Payment/GetChartData',
+            type: 'GET',
+            data: { period: period },
+            success: function(response) {
+                // Chart update
+                chart.updateOptions({
+                    xaxis: {
+                        categories: response.labels
+                    }
+                });
+
+                chart.updateSeries([{
+                    name: 'Revenue',
+                    data: response.data
+                }]);
+
+                // Total Revenue Text update with animation effect
+                $('#totalRevenueDisplay').fadeOut(200, function() {
+                    $(this).text("$ " + response.totalRevenue.toLocaleString()).fadeIn(200);
+                });
+            },
+            error: function(err) {
+                console.log("Error fetching data", err);
+            }
+        });
+    }
+</script>

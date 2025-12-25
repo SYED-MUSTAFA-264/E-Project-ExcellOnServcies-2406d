@@ -1,0 +1,67 @@
+﻿@model Excell_On_Services.Models.EmployeeAssignment
+
+@{
+    ViewData["Title"] = "EditAssignment";
+    Layout = "~/Views/Shared/_EmployeeLayout.cshtml";
+}
+<style>
+    select:disabled, input[readonly], textarea[readonly] {
+        cursor: default;
+        user-select: none;
+    }
+
+
+
+    .form-control {
+        color: white !important;
+    }
+</style>
+<h1 class="text-center mb-4">Edit Assignment</h1>
+
+<div class="row justify-content-center">
+    <div class="col-md-9">
+        <div class="card">
+            <div class="card-body">
+                <form asp-action="EditAssignment" method="post">
+                    <input type="hidden" asp-for="AssignmentId" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Employee</label>
+                        <input class="form-control bg-dark text-white" value="@Model.Employee.User.UserName" readonly style="background-color:#2A3038 !important; color:white !important;">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Client</label>
+                        <input class="form-control bg-dark text-white" value="@Model.Client.ClientName" readonly style="background-color:#2A3038 !important; color:white !important;">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Service</label>
+                        <input class="form-control bg-dark text-white" value="@Model.ClientService.Service.ServiceName" readonly style="background-color:#2A3038 !important; color:white !important;">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Assigned At</label>
+                        <input class="form-control bg-dark text-white" value="@Model.AssignedAt" readonly style="background-color:#2A3038 !important; color:white !important;">
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Status" class="control-label" style="color: white;">Status</label>
+
+                        <input asp-for="Status"
+                               type="text"
+                               class="form-control"
+                               value="Completed"
+                               readonly
+                               style="background-color: #2A3038; color: white;" />
+                    </div>
+
+                    <div class="mt-3">
+                        <button type="submit" class="btn btn-primary">Update Status</button>
+                        <a asp-action="MyAssignments" class="btn btn-secondary">Back</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

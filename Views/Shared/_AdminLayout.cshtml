@@ -1,0 +1,499 @@
+﻿@using Microsoft.AspNetCore.Http
+@using Excell_On_Services.Context
+@inject IHttpContextAccessor HttpContextAccessor
+@inject Excell_On_Services.Context.SqlContext _context
+
+@{
+    var userName = HttpContextAccessor.HttpContext.Session.GetString("userName");
+    var userImage = HttpContextAccessor.HttpContext.Session.GetString("userImage");
+    var userRole = HttpContextAccessor.HttpContext.Session.GetString("UserRole");
+
+    var avatar = string.IsNullOrEmpty(userImage)
+        ? Url.Content("~/assets/images/faces/default-avatar.png")
+        : Url.Content("~/Uploaded_Images/" + userImage);
+
+    // --- GLOBAL NOTIFICATION LOGIC ---
+    // UserRole ke mutabiq notifications fetch ho rahi hain (Admin sab dekh sakta hai)
+    var navNotifications = _context.Notifications
+        .Where(n => !n.IsRead && (userRole == "Admin" || n.TargetRole == userRole))
+        .OrderByDescending(n => n.CreatedAt)
+        .Take(5)
+        .ToList();
+
+    int navCount = navNotifications.Count;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Admin Dashboard</title>
+
+    <link rel="stylesheet" href="~/assets/vendors/mdi/css/materialdesignicons.min.css" />
+    <link rel="stylesheet" href="~/assets/vendors/css/vendor.bundle.base.css" />
+    <link rel="stylesheet" href="~/assets/vendors/jvectormap/jquery-jvectormap.css" />
+    <link rel="stylesheet" href="~/assets/vendors/flag-icon-css/css/flag-icon.min.css" />
+    <link rel="stylesheet" href="~/assets/vendors/owl-carousel-2/owl.carousel.min.css" />
+    <link rel="stylesheet" href="~/assets/vendors/owl-carousel-2/owl.theme.default.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.5.0/css/flag-icon.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+    <link rel="stylesheet" href="~/assets/css/style.css" />
+    <link rel="shortcut icon" href="~/assets/images/favicon.png" />
+
+    <style>
+        /* Active link ko highlight karne ke liye style */
+        .sidebar .nav .nav-item.active > .nav-link {
+            background: #0f1015 !important;
+            color: #fff !important;
+            border-radius: 0 50px 50px 0;
+        }
+
+        .sidebar .nav .nav-item.active .menu-icon i {
+            color: #0090e7 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-scroller">
+        <nav class="sidebar sidebar-offcanvas" id="sidebar">
+            <div class="sidebar-brand-wrapper d-none d-lg-flex align-items-center justify-content-center fixed-top">
+                <a class="sidebar-brand brand-logo" href="@Url.Action("Index", "Admin")">
+                    <h2 class="text-light list-style-none mt-2">Services</h2>
+                </a>
+                <a class="sidebar-brand brand-logo-mini" href="@Url.Action("Index", "Admin")">
+                    @* <img src="~/assets/images/logo-mini.svg" alt="logo" /> *@
+                    <h2 class="text-light list-style-none mt-2">S</h2>
+                </a>
+            </div>
+            <ul class="nav">
+                <!-- Profile -->
+                <li class="nav-item profile">
+                    <div class="profile-desc">
+                        <div class="profile-pic">
+                            <div class="count-indicator">
+                                <img class="img-xs rounded-circle" src="@avatar" alt="Profile" />
+                                <span class="count bg-success"></span>
+                            </div>
+                            <div class="profile-name">
+                                <h5 class="mb-0 font-weight-normal">@userName</h5>
+                                <span>@userRole</span>
+                            </div>
+                        </div>
+                        <a href="#" id="profile-dropdown" data-toggle="dropdown">
+                            <i class="mdi mdi-dots-vertical"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right sidebar-dropdown preview-list"
+                             aria-labelledby="profile-dropdown">
+                            <div class="dropdown-divider"></div>
+                            <a asp-controller="Admin" asp-action="Profile" class="dropdown-item preview-item">
+                                <div class="preview-thumbnail">
+                                    <div class="preview-icon bg-dark rounded-circle">
+                                        <i class="mdi mdi-onepassword text-info"></i>
+                                    </div>
+                                </div>
+                                <div class="preview-item-content">
+                                    <p class="preview-subject mb-1 text-small">Update Profile</p>
+                                </div>
+                            </a>
+                            </a>
+                        </div>
+                    </div>
+                </li>
+
+                <li class="nav-item nav-category">Navigation</li>
+
+                <li class="nav-item menu-items">
+                    <a class="nav-link" asp-controller="Admin" asp-action="Index">
+                        <span class="menu-icon"><i class="mdi mdi-speedometer"></i></span>
+                        <span class="menu-title">Dashboard</span>
+                    </a>
+                </li>
+
+                <li class="nav-item menu-items">
+                    <a class="nav-link" asp-controller="Admin" asp-action="RegisteredUsers">
+                        <span class="menu-icon"><i class="mdi mdi-account-check"></i></span>
+                        <span class="menu-title">Registered Users</span>
+                    </a>
+                </li>
+
+                <li class="nav-item menu-items">
+                    <a class="nav-link" asp-controller="Admin" asp-action="AddService">
+                        <span class="menu-icon"><i class="mdi mdi-briefcase-plus"></i></span>
+                        <span class="menu-title">Add Service</span>
+                    </a>
+                </li>
+                <li class="nav-item menu-items">
+                    <a class="nav-link" asp-controller="Admin" asp-action="Services">
+                        <span class="menu-icon"><i class="mdi mdi-briefcase"></i></span>
+                        <span class="menu-title">Services</span>
+                    </a>
+                </li>
+
+                <li class="nav-item menu-items">
+                    <a class="nav-link" asp-controller="Department" asp-action="AddDepartment">
+                        <span class="menu-icon"><i class="mdi mdi-plus-box"></i></span>
+                        <span class="menu-title">Add Department</span>
+                    </a>
+                </li>
+                <li class="nav-item menu-items">
+                    <a class="nav-link" asp-controller="Department" asp-action="Index">
+                        <span class="menu-icon"><i class="mdi mdi-office-building"></i></span>
+                        <span class="menu-title">Departments</span>
+                    </a>
+                </li>
+
+                <li class="nav-item menu-items">
+                    <a class="nav-link" asp-controller="Admin" asp-action="AddEmployees">
+                        <span class="menu-icon"><i class="mdi mdi-account-plus"></i></span>
+                        <span class="menu-title">Add Employee</span>
+                    </a>
+                </li>
+                <li class="nav-item menu-items">
+                    <a class="nav-link" asp-controller="Admin" asp-action="ShowEmployees">
+                        <span class="menu-icon"><i class="mdi mdi-account-group"></i></span>
+                        <span class="menu-title">Employee List</span>
+                    </a>
+                </li>
+
+                <li class="nav-item menu-items">
+                    <a class="nav-link" asp-controller="Client" asp-action="AddClient">
+                        <span class="menu-icon"><i class="mdi mdi-account-plus"></i></span>
+                        <span class="menu-title">Add Client</span>
+                    </a>
+                </li>
+                <li class="nav-item menu-items">
+                    <a class="nav-link" asp-controller="Client" asp-action="ShowClient">
+                        <span class="menu-icon"><i class="mdi mdi-account-box"></i></span>
+                        <span class="menu-title">Client Record</span>
+                    </a>
+                </li>
+
+                <li class="nav-item menu-items">
+                    <a class="nav-link" asp-controller="Client" asp-action="AddClientService">
+                        <span class="menu-icon"><i class="mdi mdi-cart-plus"></i></span>
+                        <span class="menu-title">Add Client Service</span>
+                    </a>
+                </li>
+                <li class="nav-item menu-items">
+                    <a class="nav-link" asp-controller="Client" asp-action="ShowClientServices">
+                        <span class="menu-icon"><i class="mdi mdi-briefcase-search"></i></span>
+                        <span class="menu-title">Client Services Record</span>
+                    </a>
+                </li>
+
+                <li class="nav-item menu-items">
+                    <a class="nav-link" asp-controller="Client" asp-action="AddClientProducts">
+                        <span class="menu-icon"> <i class="mdi mdi-cart-plus"></i> </span>
+                        <span class="menu-title">Add Client Product</span>
+                    </a>
+                </li>
+
+                <li class="nav-item menu-items">
+                    <a class="nav-link" asp-controller="Client" asp-action="ShowClientProducts">
+                        <span class="menu-icon"> <i class="mdi mdi-cube"></i> </span>
+                        <span class="menu-title">Client Products Record</span>
+                    </a>
+                </li>
+
+                <li class="nav-item menu-items">
+                    <a class="nav-link" asp-controller="Employee" asp-action="AddEmployeeAssignments">
+                        <span class="menu-icon"> <i class="mdi mdi-account-plus"></i> </span>
+                        <span class="menu-title">Employee Assigned</span>
+                    </a>
+                </li>
+
+                <li class="nav-item menu-items">
+                    <a class="nav-link" asp-controller="Employee" asp-action="ShowEmployeeAssignments">
+                        <span class="menu-icon"> <i class="mdi mdi-clipboard-account"></i> </span>
+                        <span class="menu-title">Assigned List</span>
+                    </a>
+                </li>
+
+                <li class="nav-item menu-items">
+                    <a class="nav-link" asp-controller="Payment" asp-action="AddPayment">
+                        <span class="menu-icon"> <i class="mdi mdi-file-document-edit"></i> </span>
+                        <span class="menu-title">Generate Invoice</span>
+                    </a>
+                </li>
+
+                <li class="nav-item menu-items">
+                    <a class="nav-link" asp-controller="Payment" asp-action="ShowPayments">
+                        <span class="menu-icon"> <i class="mdi mdi-receipt"></i> </span>
+                        <span class="menu-title">Client Invoice</span>
+                    </a>
+                </li>
+
+                <li class="nav-item menu-items">
+                    <a class="nav-link" asp-controller="Employee" asp-action="ShowCallLogsAdmin">
+                        <span class="menu-icon"> <i class="mdi mdi-phone-log"></i> </span>
+                        <span class="menu-title">Show Call Logs</span>
+                    </a>
+                </li>
+                <li class="nav-item menu-items">
+                    <a class="nav-link" asp-controller="Admin" asp-action="AdminComplaints">
+                        <span class="menu-icon"> <i class="mdi mdi-message-alert"></i> </span>
+                        <span class="menu-title">Check Complaints</span>
+                    </a>
+                </li>
+
+                <li class="nav-item menu-items">
+                    <a class="nav-link" data-toggle="collapse" href="#reportsMenu" aria-expanded="false" aria-controls="reportsMenu">
+                        <span class="menu-icon"><i class="mdi mdi-chart-bar"></i></span>
+                        <span class="menu-title">Reports</span>
+                        <i class="menu-arrow"></i>
+                    </a>
+                </li>
+                <div class="collapse" id="reportsMenu">
+                    <ul class="nav flex-column sub-menu">
+                        <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="Daily">Daily Report</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="Weekly">Weekly Report</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="Monthly">Monthly Report</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="Yearly">Yearly Report</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="ClientWise">Client-wise Performance</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="EmployeeWise">Employee-wise Performance</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="ExportPDF">Export PDF</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="DailyCallLogs">Daily Call Logs</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="WeeklyCallLogs">Weekly Call Logs</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="MonthlyCallLogs">Monthly Call Logs</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="YearlyCallLogs">Yearly Call Logs</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="ExportCallLogsPDF">Export Call Logs</a></li>
+                    </ul>
+                </div>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="container-fluid page-body-wrapper">
+            <nav class="navbar p-0 fixed-top d-flex flex-row">
+                <div class="navbar-brand-wrapper d-flex d-lg-none align-items-center justify-content-center">
+                    <a class="navbar-brand brand-logo-mini" href="@Url.Action("Index", "Admin")">
+                        <img src="~/assets/images/logo-mini.svg" alt="logo" />
+                    </a>
+                </div>
+                <div class="navbar-menu-wrapper flex-grow d-flex align-items-stretch">
+                    <button class="navbar-toggler navbar-toggler align-self-center" type="button" data-toggle="minimize">
+                        <span class="mdi mdi-menu"></span>
+                    </button>
+
+                    <!-- Search -->
+                    <ul class="navbar-nav w-100">
+                        <li class="nav-item w-100">
+                            <form asp-controller="Client" asp-action="ShowClientProducts" method="get" class="nav-link mt-2 mt-md-0 d-none d-lg-flex search">
+                                <input type="text"
+                                       name="searchString"
+                                       class="form-control"
+                                       placeholder="Search products..."
+                                       value="@ViewData["CurrentFilter"]" style="color:white" />
+                            </form>
+                        </li>
+                    </ul>
+
+                    <!-- Navbar right -->
+                    <ul class="navbar-nav navbar-nav-right">
+
+
+                        <li class="nav-item dropdown border-left">
+                            <a class="nav-link count-indicator dropdown-toggle" id="notificationDropdown" href="#" data-toggle="dropdown">
+                                <i class="mdi mdi-bell"></i>
+                                @if (navCount > 0)
+                                {
+                                    <span class="count bg-danger notification-badge">@navCount</span>
+                                }
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right navbar-dropdown preview-list" aria-labelledby="notificationDropdown">
+                                <h6 class="p-3 mb-0">Notifications</h6>
+                                <div class="dropdown-divider"></div>
+
+                                @if (navNotifications.Any())
+                                {
+                                    @foreach (var item in navNotifications)
+                                    {
+                                        <div class="dropdown-item preview-item d-flex align-items-center" id="notif-@item.NotificationId">
+                                            <div class="preview-thumbnail">
+                                                <div class="preview-icon bg-dark rounded-circle">
+                                                    <i class="mdi mdi-information @item.IconClass"></i>
+                                                </div>
+                                            </div>
+                                            <div class="preview-item-content flex-grow">
+                                                <p class="preview-subject mb-1">@item.Title</p>
+                                                <p class="text-muted mb-0" style="font-size: 0.8rem;"> @item.Message </p>
+                                            </div>
+                                            <button onclick="dismissNotification(event, @item.NotificationId)" class="btn btn-link text-muted p-0 ms-2" title="Dismiss">
+                                                <i class="mdi mdi-close" style="font-size: 1rem;"></i>
+                                            </button>
+                                        </div>
+                                        <div class="dropdown-divider" id="divider-@item.NotificationId"></div>
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="p-3 text-center" id="no-notif-msg">
+                                        <p class="text-muted mb-0">No new notifications</p>
+                                    </div>
+                                }
+                                <a href="#" class="p-3 mb-0 text-center d-block text-small">See all notifications</a>
+                            </div>
+                        </li>
+
+
+
+                        <!-- Profile -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link" id="profileDropdown" href="#" data-toggle="dropdown">
+                                <div class="navbar-profile">
+                                    <img class="img-xs rounded-circle" src="@avatar" alt="" />
+                                    <p class="mb-0 d-none d-sm-block navbar-profile-name">@userName</p>
+                                    <i class="mdi mdi-menu-down d-none d-sm-block"></i>
+                                </div>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right navbar-dropdown preview-list" aria-labelledby="profileDropdown">
+                                <a class="dropdown-item preview-item" asp-action="Logout" asp-controller="Admin">
+                                    <div class="preview-thumbnail"><div class="preview-icon bg-dark rounded-circle"><i class="mdi mdi-logout text-danger"></i></div></div>
+                                    <div class="preview-item-content"><p class="preview-subject mb-1">Logout</p></div>
+                                </a>
+                            </div>
+                        </li>
+
+                    </ul>
+                </div>
+            </nav>
+
+            <div class="main-panel">
+                <div class="content-wrapper">
+                    @RenderBody()
+                </div>
+                <footer class="footer">
+                    <div class="d-sm-flex justify-content-center justify-content-sm-between">
+                        <span class="text-muted text-center text-sm-left d-sm-inline-block">Copyright © 2024</span>
+                    </div>
+                </footer>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/assets/vendors/js/vendor.bundle.base.js"></script>
+    <script src="~/assets/vendors/chart.js/Chart.min.js"></script>
+    <script src="~/assets/vendors/progressbar.js/progressbar.min.js"></script>
+    <script src="~/assets/vendors/jvectormap/jquery-jvectormap.min.js"></script>
+    <script src="~/assets/vendors/jvectormap/jquery-jvectormap-world-mill-en.js"></script>
+    <script src="~/assets/vendors/owl-carousel-2/owl.carousel.min.js"></script>
+    <script src="~/assets/js/off-canvas.js"></script>
+    <script src="~/assets/js/hoverable-collapse.js"></script>
+    <script src="~/assets/js/misc.js"></script>
+    <script src="~/assets/js/settings.js"></script>
+    <script src="~/assets/js/todolist.js"></script>
+    <script src="~/assets/js/dashboard.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            var currentUrl = window.location.pathname.toLowerCase();
+
+            // 1. Pehle se lagi hui saari active classes aur open menus hata do
+            $('.sidebar .nav-item').removeClass('active');
+            $('.sidebar .nav-link').removeClass('active');
+            $('.sidebar .collapse').removeClass('show');
+
+            // 2. Loop chala kar matching link dhundo
+            $('.sidebar .nav-link').each(function () {
+                var linkHref = $(this).attr('href');
+
+                if (linkHref && linkHref.toLowerCase() === currentUrl) {
+                    // Link ko highlight karo (taki Dashboard wagera blue rahein)
+                    $(this).addClass('active');
+                    $(this).closest('.nav-item').addClass('active');
+
+                    var $parentCollapse = $(this).closest('.collapse');
+
+                    // 3. Agar link dropdown (jaise Reports) ke andar hai
+                    if ($parentCollapse.length > 0) {
+                        $parentCollapse.addClass('show');
+
+                        // Dropdown ka main heading (baap) ko bhi highlight karna zaroori hai
+                        $parentCollapse.prev('a').addClass('active').attr('aria-expanded', 'true');
+                    }
+
+                    return false; // Match mil gaya, loop khatam
+                }
+            });
+        });
+    </script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function dismissNotification(event, id) {
+            // Dropdown ko band hone se rokne ke liye
+            event.preventDefault();
+            event.stopPropagation();
+
+            $.ajax({
+                url: '/Payment/MarkAsRead', // Ensure your controller has this Action
+                type: 'POST',
+                data: { id: id },
+                success: function (response) {
+                    if (response.success) {
+                        // UI se remove karna
+                        $("#notif-" + id).fadeOut(300, function() {
+                            $(this).remove();
+                            $("#divider-" + id).remove();
+
+                            // Notification count update karna
+                            var badge = $(".notification-badge");
+                            var currentCount = parseInt(badge.text());
+
+                            if (currentCount > 1) {
+                                badge.text(currentCount - 1);
+                            } else {
+                                badge.remove();
+                                // Agar saari khatam ho jayein toh message dikhana
+                                if ($(".preview-item").length === 0) {
+                                    $(".navbar-dropdown").append('<div class="p-3 text-center"><p class="text-muted mb-0">No new notifications</p></div>');
+                                }
+                            }
+                        });
+                    }
+                },
+                error: function () {
+                    alert("Error dismissing notification.");
+                }
+            });
+        }
+    </script>
+    <script>
+        function dismissNotification(event, id) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            $.ajax({
+                url: '/Payment/MarkAsRead',
+                type: 'POST',
+                data: { id: id },
+                success: function (response) {
+                    if (response.success) {
+                        // Item ko screen se fade out karke remove karna
+                        $("#notif-" + id).fadeOut(300, function() {
+                            $(this).remove();
+                            $("#divider-" + id).remove();
+
+                            // Badge count update karna
+                            var badge = $(".notification-badge");
+                            if (badge.length > 0) {
+                                var currentCount = parseInt(badge.text());
+                                if (currentCount > 1) {
+                                    badge.text(currentCount - 1);
+                                } else {
+                                    badge.remove();
+                                    // Agar koi notification na bache toh message dikhao
+                                    $(".preview-list").append('<div class="p-3 text-center" id="no-notif-msg"><p class="text-muted mb-0">No new notifications</p></div>');
+                                }
+                            }
+                        });
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

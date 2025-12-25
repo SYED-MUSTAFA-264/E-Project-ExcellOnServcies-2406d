@@ -1,0 +1,71 @@
+﻿@model Excell_On_Services.Models.EmployeeAssignment
+
+@{
+    ViewData["Title"] = "Edit Employee Assignment";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h1 class="text-center mb-4">Edit Employee Assignment</h1>
+
+<div class="row justify-content-center">
+    <div class="col-md-9 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Update Assignment Details</h4>
+
+                <form asp-action="EditEmployeeAssignments" method="post" class="forms-sample">
+                    <input type="hidden" asp-for="AssignmentId" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                    <!-- Employee Dropdown -->
+                    <div class="form-group">
+                        <label asp-for="EmployeeId" class="control-label" style="color: white">Select Employee</label>
+                        <select asp-for="EmployeeId" class="form-control" asp-items="ViewBag.EmployeeId" style="color: white">
+                            <option value="" style="color: white">-- Select Employee --</option>
+                        </select>
+                        <span asp-validation-for="EmployeeId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Client Dropdown -->
+                    <div class="form-group">
+                        <label asp-for="ClientId" class="control-label" style="color: white">Select Client</label>
+                        <select asp-for="ClientId" class="form-control" asp-items="ViewBag.ClientId" style="color: white">
+                            <option value="" style="color: white">-- Select Client --</option>
+                        </select>
+                        <span asp-validation-for="ClientId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Client Service Dropdown -->
+                    <div class="form-group">
+                        <label asp-for="ClientServiceId" class="control-label" style="color: white">Select Client Service</label>
+                        <select asp-for="ClientServiceId" class="form-control" asp-items="ViewBag.ClientServiceId" style="color: white">
+                            <option value="" style="color: white">-- Select Service --</option>
+                        </select>
+                        <span asp-validation-for="ClientServiceId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Assigned At -->
+                    <div class="form-group">
+                        <label asp-for="AssignedAt" class="control-label" style="color: white">Assigned At</label>
+                        <input asp-for="AssignedAt" type="date" class="form-control" style="color: white" />
+                        <span asp-validation-for="AssignedAt" class="text-danger"></span>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="form-group">
+                        <label asp-for="Status" class="control-label" style="color: white">Status</label>
+                        <input asp-for="Status" class="form-control" value="Assigned" readonly style="color: white; background-color:#2A3038;" />
+                        <span asp-validation-for="Status" class="text-danger"></span>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary mr-2">Update</button>
+                        <a asp-action="ShowEmployeeAssignments" class="btn btn-dark">Cancel</a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

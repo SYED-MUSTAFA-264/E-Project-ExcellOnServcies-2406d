@@ -1,0 +1,90 @@
+﻿@model IEnumerable<Excell_On_Services.Models.EmployeeAssignment>
+
+@{
+    ViewData["Title"] = "MyAssignments";
+    Layout = "~/Views/Shared/_EmployeeLayout.cshtml";
+}
+
+<style>
+    .table tbody tr td {
+        background-color: #191c24 !important;
+        color: #ffffff !important;
+        border-color: #2c2e33 !important;
+    }
+
+    /* Enforce consistent row height */
+    .table tbody tr {
+        height: 58.5px !important;
+    }
+
+    .table-hover tbody tr:hover td {
+        background-color: #000000 !important;
+        color: #ffffff !important;
+        cursor: pointer;
+    }
+
+    .table thead th {
+        color: #6c7293 !important;
+        border-bottom: 1px solid #2c2e33;
+    }
+</style>
+
+<h1 class="text-center mb-4">My Assignments</h1>
+
+<div class="row">
+    <div class="col-md-12 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">All Assignments</h4>
+                <p class="card-description">View and manage the Client Assignments</p>
+
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Client</th>
+                                <th>Service</th>
+                                <th>Assigned At</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.Employee.User.UserName</td>
+                                    <td>@item.Client.ClientName</td>
+                                    <td>@item.ClientService.Service.ServiceName</td>
+                                    <td>@item.AssignedAt.ToString("g")</td>
+                                    <td>
+                                        @if (item.Status == "Assigned")
+                                        {
+                                            <span class="badge badge-primary">Assigned</span>
+                                        }
+                                        else if (item.Status == "Completed")
+                                        {
+                                            <span class="badge badge-success">Completed</span>
+                                        }
+                                        else if (item.Status == "Pending")
+                                        {
+                                            <span class="badge badge-warning" style="color: white">Pending</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-secondary">@item.Status</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-action="EditAssignment" asp-route-id="@item.AssignmentId" class="btn btn-sm btn-primary">Edit</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

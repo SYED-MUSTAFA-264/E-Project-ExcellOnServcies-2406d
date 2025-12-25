@@ -1,0 +1,65 @@
+﻿@model Excell_On_Services.Models.Complaint
+
+@{
+    ViewData["Title"] = "Create Complaint";
+    Layout = "~/Views/Shared/_EmployeeLayout.cshtml";
+}
+
+<h1 style="text-align:center; margin-bottom:20px;">Create Complaint</h1>
+
+<div class="row justify-content-center">
+    <div class="col-md-9 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Complaint Details</h4>
+                <p class="card-description">Fill in the complaint information</p>
+
+                <form asp-action="CreateComplaint" method="post" class="forms-sample">
+                    @Html.AntiForgeryToken()
+
+                    <!-- Title -->
+                    <div class="form-group">
+                        <label asp-for="Title" class="control-label" style="color:white;">Title</label>
+                        <input asp-for="Title" class="form-control" style="color:white;" />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group">
+                        <label asp-for="Description" class="control-label" style="color:white;">Description</label>
+                        <textarea asp-for="Description" class="form-control" style="color:white;"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <!-- Priority -->
+                    <div class="form-group">
+                        <label asp-for="Priority" class="control-label" style="color:white;">Priority</label>
+                        <select asp-for="Priority" class="form-control" style="color:white;">
+                            <option>Low</option>
+                            <option>Medium</option>
+                            <option>High</option>
+                        </select>
+                        <span asp-validation-for="Priority" class="text-danger"></span>
+                    </div>
+
+                    <!-- Employee (Handled By) -->
+                    <div class="form-group">
+                        <label asp-for="EmployeeId" class="control-label" style="color:white;">Handled By</label>
+                        <select asp-for="EmployeeId" class="form-control" asp-items="ViewBag.EmployeeId" style="color:white;">
+                            <option value="">-- Select Employee --</option>
+                        </select>
+                        <span asp-validation-for="EmployeeId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Hidden fields -->
+                    <input type="hidden" asp-for="Status" value="Pending" />
+                    <input type="hidden" asp-for="CreatedAt" value="@DateTime.Now" />
+
+                    <!-- Buttons -->
+                    <button type="submit" class="btn btn-primary mr-2">Create Complaint</button>
+                    <a asp-action="ShowComplaint" class="btn btn-dark">Back to List</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

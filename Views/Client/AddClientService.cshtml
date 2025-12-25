@@ -1,0 +1,80 @@
+﻿@model Excell_On_Services.Models.ClientService
+
+@{
+    ViewData["Title"] = "Assign Service";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h1 style="text-align: center; margin-bottom: 20px;">Assign Service to Client</h1>
+
+<div class="row justify-content-center">
+    <div class="col-md-9 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Service Assignment Details</h4>
+                <p class="card-description">Select client and the service to assign</p>
+
+                <form asp-action="AddClientService" method="post" class="forms-sample">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                    <div class="form-group">
+                        <label asp-for="ClientId" class="control-label" style="color: white">Select Client</label>
+                        <select asp-for="ClientId" class="form-control" style="color: white; background-color: #2A3038;"
+                                asp-items="@(new SelectList(ViewBag.Clients, "ClientId", "ClientName"))">
+                            <option value="">-- Choose Client --</option>
+                        </select>
+                        <span asp-validation-for="ClientId" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="ServiceId" class="control-label" style="color: white">Select Service</label>
+                        <select asp-for="ServiceId" class="form-control" style="color: white; background-color: #2A3038;"
+                                asp-items="@(new SelectList(ViewBag.Services, "ServiceId", "ServiceName"))">
+                            <option value="">-- Choose Service --</option>
+                        </select>
+                        <span asp-validation-for="ServiceId" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="EmployeesRequired" class="control-label" style="color: white"></label>
+                        <input asp-for="EmployeesRequired" class="form-control" placeholder="Number of employees" style="color: white" />
+                        <span asp-validation-for="EmployeesRequired" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="StartDate" class="control-label" style="color: white"></label>
+                                <input asp-for="StartDate" type="date" class="form-control" style="color: white" />
+                                <span asp-validation-for="StartDate" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="EndDate" class="control-label" style="color: white"></label>
+                                <input asp-for="EndDate" type="date" class="form-control" style="color: white" />
+                                <span asp-validation-for="EndDate" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Status" class="control-label" style="color: white"></label>
+                        <select asp-for="Status" class="form-control" style="color: white">
+                            <option value="Active">Active</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                        <span asp-validation-for="Status" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 20px;">
+                        <button type="submit" class="btn btn-primary mr-2">Assign Service</button>
+                        <a asp-action="ShowClientServices" class="btn btn-dark">Cancel</a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>

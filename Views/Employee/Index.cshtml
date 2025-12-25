@@ -1,0 +1,231 @@
+﻿@model IEnumerable<Excell_On_Services.Models.EmployeeAssignment>
+
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_EmployeeLayout.cshtml";
+}
+
+<div class="row">
+
+
+    <div class="col-xl-4 col-sm-6 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-9">
+                        <div class="d-flex align-items-center align-self-start">
+                            <h3 class="mb-0">@ViewBag.TotalAssigned</h3>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="icon icon-box-primary">
+                            <span class="fas fa-tasks icon-item"></span>
+                        </div>
+                    </div>
+                </div>
+                <h6 class="text-muted font-weight-normal">Services Assigned</h6>
+            </div>
+        </div>
+    </div>
+
+
+
+    <div class="col-xl-4 col-sm-6 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-9">
+                        <div class="d-flex align-items-center align-self-start">
+                            <h3 class="mb-0">@ViewBag.TotalCompleted</h3>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="icon icon-box-primary">
+                            <span class="mdi mdi-clipboard-check icon-item"></span>
+                        </div>
+                    </div>
+                </div>
+                <h6 class="text-muted font-weight-normal">Completed Servcies</h6>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-4 col-sm-6 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-9">
+                        <div class="d-flex align-items-center align-self-start">
+                            <h3 class="mb-0">@ViewBag.TotalCallLogs</h3>
+                        </div>
+                    </div>
+                    <div class="col-3">
+                        <div class="icon icon-box-primary">
+                            <span class="fas fa-phone-alt icon-item"></span>
+                        </div>
+                    </div>
+                </div>
+                <h6 class="text-muted font-weight-normal">Total Call Logs</h6>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+
+
+
+<div class="row">
+    <div class="col-12 grid-margin">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Order Status</h4>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <div class="form-check form-check-muted m-0">
+                                        <label class="form-check-label">
+                                            <input type="checkbox" class="form-check-input">
+                                        </label>
+                                    </div>
+                                </th>
+                                <th> Client Name </th>
+                                <th> Order No </th>
+                                <th> ClientService </th>
+                                <th> AssignedAt</th>
+                                <th> Status </th>
+                            
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="form-check form-check-muted m-0">
+                                                <label class="form-check-label">
+                                                    <input type="checkbox" class="form-check-input">
+                                                </label>
+                                            </div>
+                                        </td>
+                                        <td>
+                                        
+                                            <span class="pl-2">@item.Client.ClientName</span>
+                                        </td>
+                                        <td> #@item.AssignmentId </td>
+                                        <td> @item.ClientService.Service.ServiceName </td>
+                                        <td> @item.AssignedAt.ToString("dd MMM yyyy") </td>
+                                        <td>
+                                            @if (item.Status == "Assigned")
+                                            {
+                                                <div class="badge badge-outline-primary">Assigned</div>
+                                            }
+                                            else if (item.Status == "Completed")
+                                            {
+                                                <div class="badge badge-outline-success">Completed</div>
+                                            }
+                                           
+                                            else
+                                            {
+                                                <div class="badge badge-outline-warning">@item.Status</div>
+                                            }
+                                        </td>
+                                       
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="7" class="text-center">No assignments found.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Visitors by Countries</h4>
+                <div class="row">
+                    <div class="col-md-5">
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Country</th>
+                                        <th>Client Name</th>
+                                        <th class="text-right">No.</th>
+                                        <th class="text-right">Service Taken</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (ViewBag.AllVisitors != null)
+                                    {
+                                        int count = 1;
+
+                                        // 1. Cast kiya taake LINQ methods use kar sakein
+                                        var visitors = ViewBag.AllVisitors as IEnumerable<dynamic>;
+
+                                        if (visitors != null)
+                                        {
+                                            // 2. Take(6): Sirf top 6 records uthaye
+                                            // 3. Reverse(): List ko palat diya taake pehla visitor upar aur aakhri neeche aaye
+                                            foreach (var item in visitors.Take(6).Reverse())
+                                            {
+                                                var clientName = item.Client != null ? item.Client.ClientName : "Unknown";
+                                                var serviceName = item.Service != null ? item.Service.ServiceName : "N/A";
+                                                var countryCode = "pk";
+
+                                                <tr>
+                                                    <td>
+                                                        <i class="flag-icon flag-icon-@countryCode" title="Country" style="font-size:1.2em;"></i>
+                                                    </td>
+                                                    <td>
+                                                        @clientName
+                                                    </td>
+                                                    <td class="text-right">
+                                                        @count
+                                                    </td>
+                                                    <td class="text-right font-weight-medium">
+                                                        @serviceName
+                                                    </td>
+                                                </tr>
+                                                count++;
+                                            }
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="4" class="text-center">No recent visitors found.</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-md-7">
+                        <div id="audience-map" class="vector-map"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    <!-- content-wrapper ends -->
+    <!-- partial:partials/_footer.html -->
+
+
+

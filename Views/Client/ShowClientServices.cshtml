@@ -1,0 +1,148 @@
+﻿@model IEnumerable<Excell_On_Services.Models.ClientService>
+
+@{
+    ViewData["Title"] = "ShowClientServices";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    .table tbody tr td {
+        background-color: #191c24 !important;
+        color: #ffffff !important;
+        border-color: #2c2e33 !important;
+    }
+
+    .table-hover tbody tr:hover td {
+        background-color: #000000 !important;
+        color: #ffffff !important;
+        cursor: pointer;
+    }
+
+    .table thead th {
+        color: #6c7293 !important;
+        border-bottom: 1px solid #2c2e33;
+    }
+
+    .table-responsive {
+        scrollbar-width: thin;
+        scrollbar-color: #3b4750 #1e252b;
+    }
+
+        .table-responsive::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        .table-responsive::-webkit-scrollbar-track {
+            background: #1e252b;
+            border-radius: 10px;
+        }
+
+        .table-responsive::-webkit-scrollbar-thumb {
+            background-color: #3b4750;
+            border-radius: 10px;
+            border: 2px solid #2a3038;
+        }
+
+            .table-responsive::-webkit-scrollbar-thumb:hover {
+                background-color: #55606b;
+            }
+</style>
+
+<h1>Show Client Services</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary btn-sm">Assign New Service</a>
+</p>
+
+<div class="row">
+    <div class="col-md-12 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+
+                <h4 class="card-title">All Client Services</h4>
+                <p class="card-description">List of services assigned to clients</p>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                    <a asp-action="Create" class="btn btn-primary btn-sm">Assign New Service</a>
+
+                    @using (Html.BeginForm("SearchService", "Client", FormMethod.Get, new { @class = "d-flex align-items-center" }))
+                    {
+                        <div class="input-group" style="width: 350px;">
+                            <input type="text"
+                                   name="searchitem"
+                                   placeholder="Search by Client or Service..."
+                                   class="form-control"
+                                   style="color: white; background-color: #2A3038; border: 1px solid #2c2e33;"
+                                   value="@Context.Request.Query["searchitem"]">
+
+                            <div class="input-group-append">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="mdi mdi-magnify"></i> Search
+                                </button>
+                            </div>
+                        </div>
+
+                        @if (!string.IsNullOrEmpty(Context.Request.Query["searchitem"]))
+                        {
+                            <a href="@Url.Action("ShowClientServices", "Client")" class="btn btn-link text-muted ms-2">Clear</a>
+                        }
+                    }
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Client</th>
+                                <th>Service</th>
+                                <th>Employees Required</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.Client.ClientName</td>
+                                    <td>@item.Service.ServiceName</td>
+                                    <td>@item.EmployeesRequired</td>
+                                    <td>@item.StartDate.ToShortDateString()</td>
+                                    <td>@item.EndDate.ToShortDateString()</td>
+
+                                    <td>
+                                        @if (item.Status == "Active")
+                                        {
+                                            <span class="badge badge-success">Active</span>
+                                        }
+                                        else if (item.Status == "Completed")
+                                        {
+                                            <span class="badge badge-info">Completed</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-warning">Inactive</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <a asp-action="EditClientServices" asp-route-id="@item.ClientServiceId"
+                                           class="btn btn-sm btn-primary">Edit</a>
+
+                                        <a asp-action="DeleteClientServices" asp-route-id="@item.ClientServiceId"
+                                           class="btn btn-sm btn-danger">Delete</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

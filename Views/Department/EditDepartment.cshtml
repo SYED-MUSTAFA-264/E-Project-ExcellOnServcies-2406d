@@ -1,0 +1,37 @@
+﻿@model Excell_On_Services.Models.Departments
+
+@{
+    ViewData["Title"] = "Edit Department";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h1 style="text-align: center; margin-bottom: 20px;">Edit Department</h1>
+
+<div class="row justify-content-center">
+    <div class="col-md-9 grid-margin stretch-card" style="height: 300px;">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Edit Department</h4>
+                <p class="card-description">Update department details below</p>
+
+                <form asp-action="EditDepartment" class="forms-sample">
+                    <input type="hidden" asp-for="DepartmentId" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                    <!-- Department Name -->
+                    <div class="form-group">
+                        <label asp-for="DepartmentName" class="control-label">Department Name</label>
+                        <input asp-for="DepartmentName" class="form-control" placeholder="Enter department name" style="color: white" />
+                        <span asp-validation-for="DepartmentName" class="text-danger"></span>
+                    </div>
+
+                    <!-- Buttons -->
+                    <button type="submit" class="btn btn-primary mr-2">Update</button>
+                    <a asp-action="Index" class="btn btn-dark">Cancel</a>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>

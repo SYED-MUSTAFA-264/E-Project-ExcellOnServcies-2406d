@@ -1,0 +1,151 @@
+﻿@model Excell_On_Services.users
+@{
+    ViewData["Title"] = "Register";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>Register</title>
+
+    <!-- plugins:css -->
+    <link rel="stylesheet" href="~/assets/vendors/mdi/css/materialdesignicons.min.css" />
+    <link rel="stylesheet" href="~/assets/vendors/css/vendor.bundle.base.css" />
+
+    <!-- layout css -->
+    <link rel="stylesheet" href="~/assets/css/style.css" />
+</head>
+
+<body>
+    <div class="container-scroller">
+        <div class="container-fluid page-body-wrapper full-page-wrapper">
+            <div class="row w-100 m-0">
+                <div class="content-wrapper full-page-wrapper d-flex align-items-center auth login-bg">
+                    <div class="card col-lg-4 mx-auto" style="min-width: 500px;">
+                        <div class="card-body px-5 py-5">
+
+                            <h3 class="card-title text-left mb-3">Register</h3>
+
+                            <form asp-action="Register" enctype="multipart/form-data">
+
+                                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                                
+
+                                <div class="form-group">
+                                    <label asp-for="UserName"></label>
+                                    <input asp-for="UserName" class="form-control p_input" style="color: white">
+                                    <span asp-validation-for="UserName" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label asp-for="UserEmail"></label>
+                                    <input asp-for="UserEmail" class="form-control p_input" style="color: white">
+                                    <span asp-validation-for="UserEmail" class="text-danger"></span>
+                                </div>
+
+                                <div class="form-group">
+                                    <label asp-for="UserPassword"></label>
+                                    <input asp-for="UserPassword" class="form-control p_input" style="color: white">
+                                    <span asp-validation-for="UserPassword" class="text-danger"></span>
+                                    <span id="passwordError" class="text-danger"></span>
+                                </div>
+                                <div class="form-group">
+                                    <label>Confirm Password</label>
+                                    <input id="ConfirmPassword" name="ConfirmPassword" type="password" class="form-control p_input" style="color: white">
+                                    <span id="confirmPasswordError" class="text-danger"></span>
+                                </div>
+                                @* ================= ADMIN SECRET CODE ================= *@
+                                @if (ViewBag.ShowAdminCode != null && ViewBag.ShowAdminCode)
+                                {
+                                    <div class="form-group">
+                                        <label>Admin Secret Code</label>
+                                        <input id="AdminCode"
+                                               name="AdminCode"
+                                               type="text"
+                                               class="form-control p_input"
+                                               style="color: white">
+                                        <span class="text-danger"></span>
+                                    </div>
+                                }
+
+
+                                <div class="form-group">
+                                    <label asp-for="UserImage"></label>
+                                    <input asp-for="UserImage" class="form-control p_input" style="color: white">
+                                    <span asp-validation-for="UserImage" class="text-danger"></span>
+                                </div>
+
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-primary btn-block enter-btn">Register</button>
+                                </div>
+
+                            </form>
+
+                            <p class="sign-up text-center mt-3">
+                                Already have an account?
+                                <a asp-action="Login"> Login </a>
+                            </p>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS -->
+    <script src="~/assets/vendors/js/vendor.bundle.base.js"></script>
+    <script src="~/assets/js/off-canvas.js"></script>
+    <script src="~/assets/js/hoverable-collapse.js"></script>
+    <script src="~/assets/js/misc.js"></script>
+    <script>
+        const passwordInput = document.querySelector("input[name='UserPassword']");
+        const confirmPasswordInput = document.getElementById("ConfirmPassword");
+
+        const passwordError = document.getElementById("passwordError");
+        const confirmError = document.getElementById("confirmPasswordError");
+
+        const form = document.querySelector("form");
+
+        form.addEventListener("submit", function (e) {
+            let isValid = true;
+
+            const password = passwordInput.value.trim();
+            const confirmPassword = confirmPasswordInput.value.trim();
+
+            const pattern = /^(?=.*[A-Z]).{8,}$/;
+
+            // 🔴 Password strength check
+            if (!pattern.test(password)) {
+                passwordError.textContent = "Password must contain at least 8 characters and 1 capital letter.";
+                passwordInput.style.borderColor = "#e74c3c";
+                isValid = false;
+            } else {
+                passwordError.textContent = "";
+                passwordInput.style.borderColor = "#28a745";
+            }
+
+            // 🔴 Password match check
+            if (password !== confirmPassword) {
+                confirmError.textContent = "Passwords do not match.";
+                confirmPasswordInput.style.borderColor = "#e74c3c";
+                isValid = false;
+            } else {
+                confirmError.textContent = "";
+                confirmPasswordInput.style.borderColor = "#28a745";
+            }
+
+            if (!isValid) e.preventDefault();
+        });
+    </script>
+
+
+</body>
+<script src="~/lib/jquery/dist/jquery.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.js"></script>
+</html>

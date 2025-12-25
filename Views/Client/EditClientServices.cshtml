@@ -1,0 +1,77 @@
+﻿@model Excell_On_Services.Models.ClientService
+
+@{
+    ViewData["Title"] = "Edit Client Services";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h1 class="text-center mb-4">Edit Client Services</h1>
+
+<div class="row justify-content-center">
+    <div class="col-md-9 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Update Assigned Service</h4>
+
+                <form asp-action="EditClientServices" method="post" class="forms-sample">
+                    <input type="hidden" asp-for="ClientServiceId" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                    <!-- Client Dropdown -->
+                    <div class="form-group">
+                        <label asp-for="ClientId" class="control-label" style="color: white"></label>
+                        <select asp-for="ClientId" class="form-control" asp-items="ViewBag.ClientId" style="color: white"></select>
+                        <span asp-validation-for="ClientId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Service Dropdown -->
+                    <div class="form-group">
+                        <label asp-for="ServiceId" class="control-label" style="color: white"></label>
+                        <select asp-for="ServiceId" class="form-control" asp-items="ViewBag.ServiceId" style="color: white"></select>
+                        <span asp-validation-for="ServiceId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Employees Required -->
+                    <div class="form-group">
+                        <label asp-for="EmployeesRequired" class="control-label" style="color: white"></label>
+                        <input asp-for="EmployeesRequired" class="form-control" placeholder="Enter number of employees" style="color: white" />
+                        <span asp-validation-for="EmployeesRequired" class="text-danger"></span>
+                    </div>
+
+                    <!-- Start Date -->
+                    <div class="form-group">
+                        <label asp-for="StartDate" class="control-label" style="color: white"></label>
+                        <input asp-for="StartDate" class="form-control" type="date" style="color: white" />
+                        <span asp-validation-for="StartDate" class="text-danger"></span>
+                    </div>
+
+                    <!-- End Date -->
+                    <div class="form-group">
+                        <label asp-for="EndDate" class="control-label" style="color: white"></label>
+                        <input asp-for="EndDate" class="form-control" type="date" style="color: white" />
+                        <span asp-validation-for="EndDate" class="text-danger"></span>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="form-group">
+                        <label asp-for="Status" class="control-label" style="color: white"></label>
+                        <select asp-for="Status" class="form-control" style="color: white">
+                            <option value="Active" style="color: white">Active</option>
+                            <option value="Completed" style="color: white">Completed</option>
+                            <option value="Inactive" style="color: white">Inactive</option>
+                        </select>
+                        <span asp-validation-for="Status" class="text-danger"></span>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary mr-2">Update</button>
+                        <a asp-action="Index" class="btn btn-dark">Cancel</a>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>

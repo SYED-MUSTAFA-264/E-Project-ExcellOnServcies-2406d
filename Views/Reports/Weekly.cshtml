@@ -1,0 +1,444 @@
+﻿@model IEnumerable<Excell_On_Services.Models.Payment>
+@{
+    ViewData["Title"] = "Weekly Report";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var today = DateTime.Now;
+    int daysToSubtract;
+
+
+    if (today.DayOfWeek == DayOfWeek.Sunday)
+    {
+        daysToSubtract = 6;
+    }
+    else
+    {
+        daysToSubtract = (int)today.DayOfWeek - 1;
+    }
+
+    var startOfWeek = today.AddDays(-daysToSubtract);
+    var endOfWeek = startOfWeek.AddDays(6);
+
+    var weekRange = $"Week of {startOfWeek.ToString("MMM dd")} - {endOfWeek.ToString("MMM dd, yyyy")}";
+}
+
+<!-- COPY THE SAME CSS FROM DAILY/MONTHLY REPORT -->
+<style>
+    /* ========================================
+                   DARK THEME PAYMENTS REPORT
+               ======================================== */
+
+    .daily-report-container {
+        padding: 30px;
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+        min-height: 100vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: #ffffff;
+    }
+
+    .report-header {
+        background: linear-gradient(135deg, #2c2c2c 0%, #3a3a3a 100%);
+        border-radius: 16px;
+        padding: 30px;
+        margin-bottom: 40px;
+        border: 1px solid #404040;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        text-align: center;
+    }
+
+    .header-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .report-title {
+        font-size: 2.8rem;
+        font-weight: 800;
+        color: #ffffff;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+        .report-title i {
+            font-size: 2.5rem;
+            color: #ffffff;
+            opacity: 0.9;
+        }
+
+    .report-date-badge {
+        background: linear-gradient(135deg, #404040 0%, #505050 100%);
+        color: #ffffff;
+        padding: 12px 25px;
+        border-radius: 25px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid #555555;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+        .report-date-badge i {
+            font-size: 1rem;
+            opacity: 0.8;
+        }
+
+    .report-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+        animation: fadeInUp 0.8s ease-out;
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@media (max-width: 1199px) {
+        .report-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .report-grid {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+    }
+
+    .payment-card {
+        background: linear-gradient(145deg, #2a2a2a 0%, #353535 100%);
+        border-radius: 16px;
+        padding: 0;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        border: 1px solid #404040;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        backdrop-filter: blur(10px);
+        opacity: 0;
+        animation: slideInUp 0.6s ease-out forwards;
+    }
+
+        .payment-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            transition: left 0.6s ease;
+            z-index: 1;
+        }
+
+        .payment-card:hover::before {
+            left: 100%;
+        }
+
+        .payment-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4),0 0 30px rgba(255,255,255,0.1), inset 0 1px 0 rgba(255,255,255,0.1);
+            border-color: #555555;
+        }
+
+    .card-header {
+        padding: 25px 25px 15px;
+        border-bottom: 1px solid #404040;
+    }
+
+    .client-name {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 12px;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        transition: all 0.3s ease;
+    }
+
+    .payment-card:hover .client-name {
+        color: #e0e0e0;
+        text-shadow: 0 2px 10px rgba(255,255,255,0.2);
+    }
+
+    .service-info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg,#404040 0%,#4a4a4a 100%);
+        padding: 8px 15px;
+        border-radius: 20px;
+        border: 1px solid #555;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .service-label {
+        font-size: 0.85rem;
+        color: #ccc;
+        font-weight: 500;
+    }
+
+    .service-value {
+        font-size: 0.85rem;
+        color: #fff;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .card-body {
+        padding: 20px 25px;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid #404040;
+        transition: all 0.3s ease;
+    }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-row:hover {
+            background: rgba(255,255,255,0.03);
+            padding-left: 10px;
+            padding-right: 10px;
+            border-radius: 8px;
+        }
+
+    .info-label {
+        font-size: 0.95rem;
+        color: #ccc;
+        font-weight: 500;
+    }
+
+    .info-value {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #fff;
+    }
+
+    .card-footer {
+        padding: 20px 25px 25px;
+        border-top: 1px solid #404040;
+    }
+
+    .amount-section {
+        text-align: center;
+        margin-bottom: 15px;
+        padding: 20px;
+        background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+        border-radius: 12px;
+        border: 1px solid #404040;
+        transition: all 0.3s ease;
+    }
+
+    .payment-card:hover .amount-section {
+        background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+        box-shadow: 0 5px 20px rgba(255,255,255,0.1);
+    }
+
+    .amount-label {
+        display: block;
+        font-size: 0.9rem;
+        color: #ccc;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 500;
+    }
+
+    .amount-value {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #fff;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+
+    .status-section {
+        text-align: center;
+    }
+
+    .status-label {
+        display: block;
+        font-size: 0.85rem;
+        color: #ccc;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 500;
+    }
+
+    .status-value {
+        display: inline-block;
+        padding: 8px 20px;
+        border-radius: 25px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+        border: 1px solid;
+    }
+
+    .status-active {
+        background: linear-gradient(45deg,#2d5a2d,#3a7a3a);
+        color: #fff;
+        border-color: #4a8a4a;
+        box-shadow: 0 4px 15px rgba(74,138,74,0.3);
+    }
+
+    .status-pending {
+        background: linear-gradient(45deg,#5a4a2d,#7a5a3a);
+        color: #fff;
+        border-color: #8a6a4a;
+        box-shadow: 0 4px 15px rgba(138,106,74,0.3);
+    }
+
+    .status-completed {
+        background: linear-gradient(45deg,#2d4a5a,#3a6a7a);
+        color: #fff;
+        border-color: #4a6a8a;
+        box-shadow: 0 4px 15px rgba(74,106,138,0.3);
+    }
+
+    .status-paid {
+        background: linear-gradient(45deg,#2d5a2d,#3a7a3a);
+        color: #fff;
+        border-color: #4a8a4a;
+        box-shadow: 0 4px 15px rgba(74,138,74,0.3);
+    }
+
+    @@keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(50px) scale(0.9);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .daily-report-container {
+            padding: 20px 15px;
+        }
+
+        .report-header {
+            padding: 25px 20px;
+            margin-bottom: 30px;
+        }
+
+        .report-title {
+            font-size: 2.2rem;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .payment-card {
+            margin: 0;
+        }
+
+        .card-header, .card-body, .card-footer {
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+    }
+
+</style>
+
+<div class="daily-report-container">
+    <!-- Header Section -->
+    <div class="report-header">
+        <div class="header-content">
+            <h1 class="report-title">
+                <i class="fas fa-calendar-week"></i>
+                Weekly Payments Report
+            </h1>
+            <div class="report-date-badge">
+                <i class="fas fa-calendar"></i>
+                @weekRange
+            </div>
+        </div>
+    </div>
+
+    <!-- Cards Grid -->
+    <div class="report-grid">
+        @foreach (var p in Model)
+        {
+            <div class="payment-card">
+                <div class="card-header">
+                    <h5 class="client-name">@p.Client.ClientName</h5>
+                    <div class="service-info">
+                        <span class="service-label">Service:</span>
+                        <span class="service-value">@p.ClientService.Service.ServiceName</span>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <div class="info-row">
+                        <span class="info-label">Employees Used:</span>
+                        <span class="info-value">@p.EmployeesUsed</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Total Days:</span>
+                        <span class="info-value">@p.TotalDays</span>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <div class="amount-section">
+                        <span class="amount-label">Total Amount:</span>
+                        <span class="amount-value">$@p.TotalAmount.ToString("N2")</span>
+                    </div>
+                    <div class="status-section">
+                        <span class="status-label">Status:</span>
+                        <span class="status-value status-@p.Status.Trim().ToLower().Replace(" ", "-")">@p.Status.Trim()</span>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if(entry.isIntersecting){ entry.target.style.animationPlayState='running'; } });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.payment-card').forEach(card => { observer.observe(card); });
+
+        document.querySelectorAll('.payment-card').forEach(card => {
+            card.addEventListener('mouseenter', function() { this.style.transform='translateY(-8px) scale(1.02)'; });
+            card.addEventListener('mouseleave', function() { this.style.transform='translateY(0) scale(1)'; });
+        });
+    });
+</script>

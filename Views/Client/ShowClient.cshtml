@@ -1,0 +1,111 @@
+﻿@model IEnumerable<Excell_On_Services.Models.Client>
+
+@{
+    ViewData["Title"] = "ShowClient";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    .table tbody tr td {
+        background-color: #191c24 !important;
+        color: #ffffff !important;
+        border-color: #2c2e33 !important;
+    }
+
+    .table-hover tbody tr:hover td {
+        background-color: #000000 !important;
+        color: #ffffff !important;
+        cursor: pointer;
+    }
+
+    .table thead th {
+        color: #6c7293 !important;
+        border-bottom: 1px solid #2c2e33;
+    }
+
+    .badge-pending {
+        background-color: #ffab00;
+        color: #fff;
+        padding: 5px 10px;
+        border-radius: 4px;
+    }
+
+    .badge-active {
+        background-color: #00d25b;
+        color: #fff;
+        padding: 5px 10px;
+        border-radius: 4px;
+    }
+</style>
+
+<div class="row">
+    <div class="col-md-12 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Client Approval & Management</h4>
+                <p class="card-description">Approve new service requests and manage existing clients</p>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <a asp-action="AddClient" class="btn btn-primary btn-sm">Add New Client Manually</a>
+
+                    @using (Html.BeginForm("ClientSearch", "Client", FormMethod.Get, new { @class = "d-flex" }))
+                    {
+                        <input type="text" name="searchitem" placeholder="Search by name or email..." class="form-control" style="width: 250px; color:white; background:#2a3038; border:1px solid #2c2e33;">
+                        <button type="submit" class="btn btn-primary ms-2">Search</button>
+                    }
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Company Name</th>
+                                <th>Contact Person</th>
+                                <th>Phone</th>
+                                <th>Registered Email</th>
+                                <th>Business Type</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>@item.ClientName</td>
+                                    <td>@item.ContactPerson</td>
+                                    <td>@item.Phone</td>
+                                    <td>@item.UserEmail</td>
+                                    <td>@item.TypeOfBusiness</td>
+                                    <td>
+                                        @if (item.Status == "Active")
+                                        {
+                                            <span class="badge-active">Active</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge-pending">Pending</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="d-flex gap-2">
+                                            @if (item.Status == "Pending")
+                                            {
+                                                <form asp-action="ApproveClient" method="post" style="display:inline;">
+                                                    <input type="hidden" name="id" value="@item.ClientId" />
+                                                    <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                                </form>
+                                            }
+                                            <a asp-action="EditClient" asp-route-id="@item.ClientId" class="btn btn-sm btn-primary">Edit</a>
+                                            <a asp-action="DeleteClient" asp-route-id="@item.ClientId" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,83 @@
+﻿@model Excell_On_Services.Models.ServiceModel
+
+@{
+    ViewData["Title"] = "Edit Service";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h1 style="text-align: center;  margin-bottom: 20px;">Edit Service</h1>
+
+<div class="row justify-content-center">
+    <div class="col-md-9 grid-margin stretch-card" style="height: 480px;">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Edit Service</h4>
+                <p class="card-description">Update service details below</p>
+
+                <form asp-action="EditService" class="forms-sample">
+                    <input type="hidden" asp-for="ServiceId" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                    <div class="form-group">
+                        <label asp-for="ServiceName" class="control-label">Service Name</label>
+                        <select asp-for="ServiceName" id="serviceDropdown" class="form-control" style="color: white;">
+                            <option value="" style="color: white;">-- Select Service Type --</option>
+                            <option value="In-Bound" style="color: white;">In-Bound</option>
+                            <option value="Out-Bound" style="color: white;">Out-Bound</option>
+                            <option value="Tele-Marketing" style="color: white;">Tele-Marketing</option>
+                        </select>
+                        <span asp-validation-for="ServiceName" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Description" class="control-label">Description</label>
+                        <textarea asp-for="Description" class="form-control" placeholder="Enter description" style="color: white"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="ServicePrice" class="control-label">Price (per day per employee)</label>
+                        <input asp-for="ServicePrice" id="priceInput" class="form-control" placeholder="Price will be set automatically" style="color: white; background-color:#2A3038;" readonly>
+                        <span asp-validation-for="ServicePrice" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-check form-check-flat form-check-primary mb-3">
+                        <label class="form-check-label">
+                            <input type="checkbox" asp-for="IsActive" class="form-check-input" /> Active
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary mr-2">Update</button>
+                    <a asp-action="Services" class="btn btn-dark">Cancel</a>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('serviceDropdown').addEventListener('change', function () {
+
+        var serviceType = this.value;
+        var priceInput = document.getElementById('priceInput');
+        var price = 0;
+
+        if (serviceType === "In-Bound") {
+            price = 4500;
+        }
+        else if (serviceType === "Out-Bound") {
+            price = 6000;
+        }
+        else if (serviceType === "Tele-Marketing") {
+            price = 5500;
+        }
+
+        if (price > 0) {
+            priceInput.value = price;
+        } else {
+            priceInput.value = "";
+        }
+    });
+</script>

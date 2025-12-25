@@ -1,0 +1,598 @@
+﻿@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@{
+    var isLoggedIn = HttpContextAccessor.HttpContext.Session.GetString("UserEmail") != null;
+    var role = HttpContextAccessor.HttpContext?.Session.GetString("UserRole");
+    var existingClientId = HttpContextAccessor.HttpContext?.Session.GetInt32("ClientId") ?? 0;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>@ViewBag.Title</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/mainassets/styles.css">
+
+    <style>
+        /* --- LAYOUT FIX (Sticky Footer) --- */
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh; /* Puri screen ki height */
+            margin: 0;
+        }
+
+        .main-wrapper {
+            flex: 1; /* Ye content ko expand karega taake footer neeche jaye */
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Modal Custom Styling --- */
+        .ecs-modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            overflow: auto;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .ecs-modal-content {
+            background: #191c24;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 12px;
+            width: 50%;
+            color: white;
+            border: 1px solid #2c2e33;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+
+        .ecs-form-group {
+            margin-bottom: 15px;
+        }
+
+            .ecs-form-group label {
+                display: block;
+                margin-bottom: 5px;
+                color: #8f94a1;
+                font-size: 14px;
+            }
+
+        .ecs-input {
+            width: 100%;
+            padding: 12px;
+            background: #2a3038;
+            border: 1px solid #2c2e33;
+            color: white;
+            border-radius: 6px;
+            outline: none;
+        }
+
+            .ecs-input:focus {
+                border-color: #0D6EFF;
+            }
+
+        .ecs-btn-next {
+            background: #0D6EFF;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+            .ecs-btn-next:hover {
+                background: #0052CC;
+            }
+       
+        .buy-service-btn {
+            white-space: nowrap; 
+        }
+
+     
+        @@media screen and (min-width: 769px) {
+            .buy-service-btn {
+                margin-right: 10px;
+            }
+        }
+
+      
+        @@media screen and (max-width: 768px) {
+            .buy-service-btn {
+                margin-right: 0 !important; 
+                margin-bottom: 10px; 
+                width: 100%;
+                text-align: center;
+            }
+         
+            .signup-btn {
+                margin-bottom: 10px;
+                display: block; 
+            }
+        }
+      
+        
+        
+        .add-product-btn {
+            width: 150px;
+            height: 51px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: 0.3s ease;
+           
+            background: linear-gradient( to bottom right, #00E676 0%, rgba(0, 230, 118, 0) 30% );
+            background-color: rgba(0, 230, 118, 0.1); 
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 0 5px rgba(0, 230, 118, 0.1);
+        }
+
+           
+            .add-product-btn:hover,
+            .add-product-btn:focus {
+                background-color: rgba(0, 230, 118, 0.4); 
+                box-shadow: 0 0 15px rgba(0, 230, 118, 0.6); 
+                transform: translateY(-2px); 
+                outline: none;
+            }
+
+    
+        .add-product-inner {
+            width: 146px; 
+            height: 47px;
+            border-radius: 13px;
+            background-color: #000000; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #fff; 
+            font-weight: 600;
+            font-size: 15px;
+            z-index: 1;
+        }
+
+         
+            .add-product-inner svg {
+                width: 24px;
+                height: 24px;
+                fill: #00E676; 
+                transition: 0.3s ease;
+            }
+
+      
+        .add-product-btn:hover .add-product-inner svg {
+            fill: #fff;
+        }
+        /* --- Mobile Responsive Fix for Add Product Button --- */
+        @@media screen and (max-width: 991px) {
+            .add-product-btn {
+                width: 100% !important; /* Button ko full width karega */
+                margin-bottom: 10px; /* Thoda gap dega neeche */
+            }
+
+            .add-product-inner {
+                width: calc(100% - 4px) !important; /* Inner black box ko bhi stretch karega */
+            }
+        }
+        /* --- Buy Service Button (Blue Theme) --- */
+
+        .buy-service-btn {
+            width: 150px;
+            height: 51px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: 0.3s ease;
+            /* BLUE Gradient Border (#0d6eff) */
+            background: linear-gradient( to bottom right, #0d6eff 0%, rgba(13, 110, 255, 0) 30% );
+            background-color: rgba(13, 110, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 0 5px rgba(13, 110, 255, 0.1);
+        }
+
+            /* Hover Effect (Glow Badhega) */
+            .buy-service-btn:hover,
+            .buy-service-btn:focus {
+                background-color: rgba(13, 110, 255, 0.4);
+                box-shadow: 0 0 15px rgba(13, 110, 255, 0.6);
+                transform: translateY(-2px);
+                outline: none;
+            }
+
+        /* Inner Black Box */
+        .buy-service-inner {
+            width: 146px; /* 4px chota taaki border dikhe */
+            height: 47px;
+            border-radius: 13px;
+            background-color: #000000; /* Pure Black Background */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 15px;
+            z-index: 1;
+        }
+
+            /* Icon Styling (Blue by default) */
+            .buy-service-inner svg {
+                width: 24px;
+                height: 24px;
+                fill: #0d6eff; /* Blue Icon */
+                transition: 0.3s ease;
+            }
+
+            /* Text Paragraph Reset */
+            .buy-service-inner p {
+                margin: 0;
+                padding: 0;
+            }
+
+        /* Hover par Icon White ho jayega */
+        .buy-service-btn:hover .buy-service-inner svg {
+            fill: #fff;
+        }
+
+        /* --- Mobile Responsive Fix (Full Width) --- */
+        @@media screen and (max-width: 991px) {
+            .buy-service-btn {
+                width: 100% !important; /* Button ko full width karega */
+                margin-bottom: 10px; /* Thoda gap dega neeche */
+            }
+
+            .buy-service-inner {
+                width: calc(100% - 4px) !important; /* Inner black box ko bhi stretch karega */
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="main-wrapper">
+        <nav class="navbar" id="navbar">
+            <div class="nav-container">
+                <div class="nav-logo">
+                    <span class="logo-text">
+                        <span class="logo-main">ExcellOn</span>
+                        <span class="logo-accent">Services</span>
+                    </span>
+                </div>
+
+                <div class="nav-menu" id="nav-menu">
+                    <a href="/" class="nav-link">Home</a>
+                    <a href="#services" class="nav-link">Services</a>
+                    <a href="#about" class="nav-link">About</a>
+
+                    @if (string.IsNullOrEmpty(role))
+                    {
+                        <a asp-controller="Main" asp-action="Login" class="nav-link login-btn">Login</a>
+                        <a asp-controller="Main" asp-action="Register" class="nav-link signup-btn">Sign Up</a>
+                    }
+                    else
+                    {
+                        @if (role == "Admin")
+                        {
+                            <a asp-controller="Admin" asp-action="Index" class="nav-link signup-btn">Dashboard</a>
+                        }
+                        else if (role == "Employee")
+                        {
+                            <a asp-controller="Employee" asp-action="Index" class="nav-link signup-btn">Dashboard</a>
+                        }
+                        else if (role == "Client")
+                        {
+                          
+                            <div onclick="openOnlyProductModal()"
+                                 aria-label="Add Product"
+                                 tabindex="0"
+                                 role="button"
+                                 class="add-product-btn">
+                                <div class="add-product-inner">
+                                    <svg aria-hidden="true"
+                                         xmlns="http://www.w3.org/2000/svg"
+                                         viewBox="0 0 24 24">
+                                        <path d="M19 11h-6V5h-2v6H5v2h6v6h2v-6h6z" />
+                                    </svg>
+                                    <p>Add Product</p>
+                                </div>
+                            </div>
+                            <div onclick="openPurchaseFlow()"
+                                 aria-label="Buy Service"
+                                 tabindex="0"
+                                 role="button"
+                                 class="buy-service-btn">
+
+                                <div class="buy-service-inner">
+                                    <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M11.354 6.354a.5.5 0 0 0-.708-.708L8 8.293 6.854 7.146a.5.5 0 1 0-.708.708l1.5 1.5a.5.5 0 0 0 .708 0l3-3z" />
+                                        <path d="M.5 1a.5.5 0 0 0 0 1h1.11l.401 1.607 1.498 7.985A.5.5 0 0 0 4 12h1a2 2 0 1 0 0 4 2 2 0 0 0 0-4h7a2 2 0 1 0 0 4 2 2 0 0 0 0-4h1a.5.5 0 0 0 .491-.408l1.5-8A.5.5 0 0 0 14.5 3H2.89l-.405-1.621A.5.5 0 0 0 2 1H.5zm3.915 10L3.102 4h10.796l-1.313 7h-8.17zM6 14a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm7 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0z" />
+                                    </svg>
+                                    <p>Buy Service</p>
+                                </div>
+                            </div>
+
+                            <a asp-controller="Client" asp-action="Index" class="nav-link signup-btn">Dashboard</a>
+                        }
+                        else if (role == "User")
+                        {
+                            <a href="javascript:void(0)" onclick="openPurchaseFlow()" class="buy-service-btn" style="text-decoration: none;">
+                                <div class="buy-service-inner">
+                                    <svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M11.354 6.354a.5.5 0 0 0-.708-.708L8 8.293 6.854 7.146a.5.5 0 1 0-.708.708l1.5 1.5a.5.5 0 0 0 .708 0l3-3z" />
+                                        <path d="M.5 1a.5.5 0 0 0 0 1h1.11l.401 1.607 1.498 7.985A.5.5 0 0 0 4 12h1a2 2 0 1 0 0 4 2 2 0 0 0 0-4h7a2 2 0 1 0 0 4 2 2 0 0 0 0-4h1a.5.5 0 0 0 .491-.408l1.5-8A.5.5 0 0 0 14.5 3H2.89l-.405-1.621A.5.5 0 0 0 2 1H.5zm3.915 10L3.102 4h10.796l-1.313 7h-8.17zM6 14a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm7 0a1 1 0 1 1-2 0 1 1 0 0 1 2 0z" />
+                                    </svg>
+                                    <p>Buy Service</p>
+                                </div>
+                            </a>
+                            <a asp-controller="Main" asp-action="Logout" class="nav-link signup-btn" style="background:#dc3545;">Logout</a>
+                        }
+                    }
+                </div>
+
+                <div class="nav-toggle" id="nav-toggle">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+            </div>
+        </nav>
+        <main style="width: 100%;">
+            @RenderBody()
+        </main>
+    </div>
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="nav-logo">
+                        <svg width="40" height="40" viewBox="0 0 40 40" class="logo-icon">
+                            <defs>
+                                <linearGradient id="footerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#0D6EFF;stop-opacity:1" />
+                                    <stop offset="100%" style="stop-color:#0052CC;stop-opacity:1" />
+                                </linearGradient>
+                            </defs>
+                            <circle cx="20" cy="20" r="18" fill="url(#footerGradient)" opacity="0.2" />
+                            <path d="M8 12h24v16H8z" fill="url(#footerGradient)" rx="4" />
+                            <path d="M12 16h16v8H12z" fill="#FFFFFF" rx="2" />
+                            <circle cx="15" cy="20" r="1" fill="#0D6EFF" />
+                            <circle cx="20" cy="20" r="1" fill="#0D6EFF" />
+                            <circle cx="25" cy="20" r="1" fill="#0D6EFF" />
+                        </svg>
+                        <span class="logo-text">
+                            <span class="logo-main">ExcellOn</span>
+                            <span class="logo-accent">Services</span>
+                        </span>
+                    </div>
+                    <p>Empowering businesses with intelligent communication solutions and exceptional customer service excellence.</p>
+                </div>
+
+                <div class="footer-links">
+                    <div class="link-group">
+                        <h4>Services</h4>
+                        <a href="#services">Inbound Support</a>
+                        <a href="#services">Outbound Solutions</a>
+                        <a href="#services">Telemarketing</a>
+                    </div>
+                    <div class="link-group">
+                        <h4>
+                            ExcellOn <span style="color:#0D6EFF;">Services</span>
+                        </h4>
+                        <a href="#home">Home</a>
+                        <a href="#services">Services</a>
+                        <a href="#about">About Us</a>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2025 ExcellOnServices. All rights reserved.</p>
+
+            </div>
+        </div>
+    </footer>
+
+
+    <div id="modalStep1" class="ecs-modal">
+        <div class="ecs-modal-content">
+            <h2 style="color:#0D6EFF; margin-bottom:20px;">Client Details</h2>
+            <form id="formStep1">
+                <div class="ecs-form-group">
+                    <label>Client / Company Name</label>
+                    <input type="text" name="ClientName" class="ecs-input" required>
+                </div>
+                <div style="display:flex; gap:15px;">
+                    <div class="ecs-form-group" style="flex:1;">
+                        <label>Contact Person</label>
+                        <input type="text" name="ContactPerson" class="ecs-input" required>
+                    </div>
+                    <div class="ecs-form-group" style="flex:1;">
+                        <label>Phone Number</label>
+                        <input type="text" name="Phone" class="ecs-input" required>
+                    </div>
+                </div>
+                <div class="ecs-form-group">
+                    <label>Company Address</label>
+                    <input type="text" name="Address" class="ecs-input" required>
+                </div>
+                <div class="ecs-form-group">
+                    <label>Type of Business</label>
+                    <input type="text" name="TypeOfBusiness" class="ecs-input" required>
+                </div>
+                <input type="hidden" name="Status" value="Pending">
+                <button type="button" onclick="submitStep1()" class="ecs-btn-next">Next: Service Selection</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalStep2" class="ecs-modal">
+        <div class="ecs-modal-content" style="width:400px;">
+            <h2 style="color:#0D6EFF; margin-bottom:20px;">Choose Service</h2>
+            <form id="formStep2">
+                <input type="hidden" id="savedClientId" name="ClientId" value="@existingClientId">
+                <div class="ecs-form-group">
+                    <label>Select Service Branch</label>
+                    <select name="ServiceId" class="ecs-input" id="dynamicServiceSelect" required>
+                        <option value="">-- Select Service Branch --</option>
+                    </select>
+                </div>
+                <div class="ecs-form-group">
+                    <label>Employees Required</label>
+                    <input type="number" name="EmployeesRequired" class="ecs-input" min="1" value="1" required>
+                </div>
+                <div class="ecs-form-group">
+                    <label>Start Date</label>
+                    <input type="date" name="StartDate" class="ecs-input" required>
+                </div>
+                <div class="ecs-form-group">
+                    <label>End Date</label>
+                    <input type="date" name="EndDate" class="ecs-input" required>
+                </div>
+                <button type="button" onclick="submitStep2()" class="ecs-btn-next">Send Request</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalStep3" class="ecs-modal">
+        <div class="ecs-modal-content" style="width:450px;">
+            <h2 style="color:#28a745; margin-bottom:20px;">Product Info</h2>
+            <form id="formStep3">
+                <input type="hidden" id="savedClientId2" name="ClientId" value="@existingClientId">
+                <div class="ecs-form-group">
+                    <label>Product Name</label>
+                    <input type="text" name="ProductName" class="ecs-input" required>
+                </div>
+                <div class="ecs-form-group">
+                    <label>Description / Type</label>
+                    <input type="text" name="ProductType" class="ecs-input" placeholder="e.g. Software, Hardware">
+                </div>
+                <div class="ecs-form-group">
+                    <label>Procedure Details</label>
+                    <textarea name="ProductDescription" class="ecs-input" rows="4"></textarea>
+                </div>
+                <button type="button" onclick="submitStep3()" class="ecs-btn-next" style="background:#28a745;">Add Your Product</button>
+            </form>
+        </div>
+    </div>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        var userRole = "@role";
+        var currentClientId = @existingClientId;
+
+        function openOnlyProductModal() {
+            if (currentClientId > 0) {
+                $('#savedClientId2').val(currentClientId);
+                $('#modalStep3').fadeIn();
+            } else {
+                alert("You need to register as a client first. Click 'Buy Service'.");
+            }
+        }
+
+        function loadServices() {
+            var dropdown = $('#dynamicServiceSelect');
+            dropdown.empty().append('<option value="">Loading...</option>');
+            $.ajax({
+                url: '/Client/GetActiveServices',
+                type: 'GET',
+                success: function(data) {
+                    dropdown.empty();
+                    dropdown.append('<option value="">-- Select Service Branch --</option>');
+                    $.each(data, function(index, item) {
+                        dropdown.append('<option value="' + item.serviceId + '">' + item.serviceName + ' ($' + item.servicePrice + '/day)</option>');
+                    });
+                },
+                error: function() {
+                    alert("Error loading services.");
+                }
+            });
+        }
+
+        function openPurchaseFlow() {
+            if (userRole === "Client" && currentClientId > 0) {
+                $('#savedClientId').val(currentClientId);
+                loadServices();
+                $('#modalStep2').fadeIn();
+            } else {
+                $('#modalStep1').fadeIn();
+            }
+        }
+
+                function submitStep1() {
+            var data = $('#formStep1').serialize();
+            $.post('/Client/AddClient', data, function(res) {
+                if(res.success) {
+                    currentClientId = res.clientId;
+                    $('#savedClientId').val(currentClientId);
+                    $('#savedClientId2').val(currentClientId);
+                    loadServices();
+                    $('#modalStep1').fadeOut();
+                    $('#modalStep2').fadeIn();
+                } else {
+                    alert(res.message);
+                }
+            });
+        }
+
+        function submitStep2() {
+            var data = $('#formStep2').serialize();
+            $.post('/Client/AddClientService', data, function(res) {
+                if(res.success) {
+                    // Modal 2 ko band karein
+                    $('#modalStep2').fadeOut();
+
+                    // Success message dikhayen kyunki flow yahan khatam ho raha hai
+                    alert("Service registered successfully!");
+
+                    // Page reload karein taake data update ho jaye
+                    window.location.reload();
+
+                    // NOTE: Modal 3 ab yahan automatic nahi khulega
+                } else {
+                    alert(res.message);
+                }
+            });
+        }
+
+        function submitStep3() {
+            var data = $('#formStep3').serialize();
+            $.post('/Client/AddClientProducts', data, function(res) {
+                if(res.success) {
+                    $('#modalStep3').fadeOut();
+                    alert("Product information saved successfully!");
+                    window.location.reload();
+                } else {
+                    alert("Error: " + res.message);
+                }
+            });
+        }
+
+        $(window).on('click', function(e) {
+            if ($(e.target).hasClass('ecs-modal')) {
+                $('.ecs-modal').fadeOut();
+            }
+        });
+    </script>
+    <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script>
+    <script src="~/mainassets/script.js"></script>
+</body>
+</html>

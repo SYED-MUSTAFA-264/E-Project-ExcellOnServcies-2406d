@@ -1,0 +1,123 @@
+﻿@model Excell_On_Services.Models.Payment
+
+@{
+    ViewData["Title"] = "Add Payment";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h1 style="text-align: center; margin-bottom: 20px;">Add New Payment</h1>
+
+<div class="row justify-content-center">
+    <div class="col-md-9 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Payment Details</h4>
+                <p class="card-description">Fill in the payment information</p>
+
+                <form asp-action="AddPayment" method="post" class="forms-sample">
+                    @Html.AntiForgeryToken()
+
+                    <!-- Client -->
+                    <div class="form-group">
+                        <label asp-for="ClientId" class="control-label" style="color: white">Select Client</label>
+                        <select asp-for="ClientId" class="form-control" asp-items="ViewBag.ClientId" style="color: white">
+                            <option value="">-- Select Client --</option>
+                        </select>
+                        <span asp-validation-for="ClientId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Client Service -->
+                    <div class="form-group">
+                        <label asp-for="ClientServiceId" class="control-label" style="color: white">Select Client Service</label>
+                        <select asp-for="ClientServiceId" class="form-control" asp-items="ViewBag.ClientServiceId" style="color: white">
+                            <option value="">-- Select Service --</option>
+                        </select>
+                        <span asp-validation-for="ClientServiceId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Employees Used -->
+                    <div class="form-group">
+                        <label asp-for="EmployeesUsed" class="control-label" >Employees Used</label>
+                        <input asp-for="EmployeesUsed" class="form-control" readonly style="background-color:#2A3038 !important; color:white !important;">
+                        <span asp-validation-for="EmployeesUsed" class="text-danger"></span>
+                    </div>
+
+                    <!-- Total Days -->
+                    <div class="form-group">
+                        <label asp-for="TotalDays" class="control-label" >Total Days</label>
+                        <input asp-for="TotalDays" class="form-control" readonly style="background-color:#2A3038 !important; color:white !important;">
+                        <span asp-validation-for="TotalDays" class="text-danger"></span>
+                    </div>
+
+                    <!-- Rate Per Day -->
+                    <div class="form-group">
+                        <label asp-for="RatePerDay" class="control-label">Rate Per Day</label>
+                        <input asp-for="RatePerDay" class="form-control" readonly style="background-color:#2A3038 !important; color:white !important;">
+                        <span asp-validation-for="RatePerDay" class="text-danger"></span>
+                    </div>
+
+                    <!-- Total Amount -->
+                    <div class="form-group">
+                        <label asp-for="TotalAmount" class="control-label">Total Amount</label>
+                        <input asp-for="TotalAmount" class="form-control" readonly style="background-color:#2A3038 !important; color:white !important;">
+                        <span asp-validation-for="TotalAmount" class="text-danger"></span>
+                    </div>
+
+                   
+
+                    <!-- Created At -->
+                    <div class="form-group">
+                        <label asp-for="CreatedAt" class="control-label" style="color: white">Created At</label>
+                        <input asp-for="CreatedAt" type="date" class="form-control" style="color: white" />
+                        <span asp-validation-for="CreatedAt" class="text-danger"></span>
+                    </div>
+                    <!-- Status -->
+                    <div class="form-group">
+                        <label asp-for="Status" class="control-label" style="color: white">Status</label>
+                        <input asp-for="Status" type="text" class="form-control" value="Pending" readonly style="color: white; background-color:#2A3038 !important;" />
+                        <span asp-validation-for="Status" class="text-danger"></span>
+                    </div>
+
+                    <!-- Buttons -->
+                    <button type="submit" class="btn btn-primary mr-2">Save</button>
+                    <a asp-action="Index" class="btn btn-dark">Cancel</a>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+       $(document).ready(function () {
+
+        $("#ClientServiceId").change(function () {
+            var csId = $(this).val();
+
+            if (csId) {
+                // Fetch data via AJAX
+                $.ajax({
+                    url: '/Payment/GetClientServiceDetails',
+                    type: 'GET',
+                    data: { id: csId },
+                    success: function (data) {
+                        if (data) {
+                            $("#EmployeesUsed").val(data.employeesUsed).prop("readonly", true);
+                            $("#TotalDays").val(data.totalDays).prop("readonly", true);
+                            $("#RatePerDay").val(data.ratePerDay).prop("readonly", true);
+                            $("#TotalAmount").val(data.totalAmount).prop("readonly", true);
+                        }
+                    }
+                });
+            } else {
+                // Clear fields when nothing is selected
+                $("#EmployeesUsed").val('').prop("readonly", true);
+                $("#TotalDays").val('').prop("readonly", true);
+                $("#RatePerDay").val('').prop("readonly", true);
+                $("#TotalAmount").val('').prop("readonly", true);
+            }
+        });
+
+    })
+</script>

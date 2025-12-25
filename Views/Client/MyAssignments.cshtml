@@ -1,0 +1,95 @@
+﻿@model IEnumerable<Excell_On_Services.Models.EmployeeAssignment>
+
+@{
+    ViewData["Title"] = "MyAssignments";
+    Layout = "~/Views/Shared/_ClientLayout.cshtml";
+}
+
+<style>
+    .table tbody tr td {
+        background-color: #191c24 !important;
+        color: #ffffff !important;
+        border-color: #2c2e33 !important;
+    }
+
+    .table-hover tbody tr:hover td {
+        background-color: #000000 !important;
+        color: #ffffff !important;
+        cursor: pointer;
+    }
+
+    .table thead th {
+        color: #6c7293 !important;
+        border-bottom: 1px solid #2c2e33;
+    }
+</style>
+
+<h1 class="text-center mb-4">My Assignments</h1>
+
+<div class="row">
+    <div class="col-md-12 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+
+                <h4 class="card-title">All My Assignments</h4>
+                <p class="card-description">List of assignments given to you</p>
+
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Client</th>
+                                <th>Client Service</th>
+                                <th>Assigned At</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        @((item.Employee != null && item.Employee.User != null)
+                                                                            ? item.Employee.User.UserName
+                                                                            : "No Employee Assigned")
+                                    </td>
+
+                                    <td>
+                                        @(item.Client != null ? item.Client.ClientName : "No Client")
+                                    </td>
+
+                                    <td>
+                                        @(item.ClientService != null
+                                                                            ? (item.ClientService.Service != null
+                                                                            ? item.ClientService.Service.ServiceName
+                                                                            : "No Service")
+                                                                            : "No Service Assigned")
+                                    </td>
+
+                                    <td>@item.AssignedAt.ToShortDateString()</td>
+
+                                    <td>
+                                        @if (item.Status == "Assigned")
+                                        {
+                                            <span class="badge badge-primary">Assigned</span>
+                                        }
+                                        else if (item.Status == "Completed")
+                                        {
+                                            <span class="badge badge-success">Completed</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-secondary">@item.Status</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

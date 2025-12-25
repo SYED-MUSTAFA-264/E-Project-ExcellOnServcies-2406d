@@ -1,0 +1,158 @@
+﻿@model Excell_On_Services.Models.Payment
+
+@{
+    ViewData["Title"] = "Edit Payment";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h1 class="text-center mb-4">Edit Payment</h1>
+
+<div class="row justify-content-center">
+    <div class="col-md-9 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+
+                <h4 class="card-title">Update Payment Details</h4>
+
+                <form asp-action="EditPayment" method="post" class="forms-sample">
+                    <input type="hidden" asp-for="PaymentId" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                    <!-- Client -->
+                    <div class="form-group">
+                        <label asp-for="ClientId" class="control-label" style="color: white">Select Client</label>
+                        <select asp-for="ClientId" class="form-control" asp-items="ViewBag.ClientId" style="color: white">
+                            <option value="">-- Select Client --</option>
+                        </select>
+                        <span asp-validation-for="ClientId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Client Service Dropdown -->
+                    <div class="form-group">
+                        <label asp-for="ClientServiceId" class="control-label" style="color: white">Select Client Service</label>
+                        <select asp-for="ClientServiceId" class="form-control" asp-items="ViewBag.ClientServiceId" style="color: white">
+                            <option value="">-- Select Service --</option>
+                        </select>
+                        <span asp-validation-for="ClientServiceId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Employees Used -->
+                    <div class="form-group">
+                        <label asp-for="EmployeesUsed" class="control-label">Employees Used</label>
+                        <input asp-for="EmployeesUsed" class="form-control" readonly style="background-color:#2A3038 !important; color:white !important;">
+                        <span asp-validation-for="EmployeesUsed" class="text-danger"></span>
+                    </div>
+
+                    <!-- Total Days -->
+                    <div class="form-group">
+                        <label asp-for="TotalDays" class="control-label">Total Days</label>
+                        <input asp-for="TotalDays" class="form-control"  readonly style="background-color:#2A3038 !important; color:white !important;">
+                        <span asp-validation-for="TotalDays" class="text-danger"></span>
+                    </div>
+
+                    <!-- Rate Per Day -->
+                    <div class="form-group">
+                        <label asp-for="RatePerDay" class="control-label">Rate Per Day</label>
+                        <input asp-for="RatePerDay" class="form-control"  readonly style="background-color:#2A3038 !important; color:white !important;">
+                        <span asp-validation-for="RatePerDay" class="text-danger"></span>
+                    </div>
+
+                    <!-- Total Amount -->
+                    <div class="form-group">
+                        <label asp-for="TotalAmount" class="control-label">Total Amount</label>
+                        <input asp-for="TotalAmount" class="form-control" readonly style="background-color:#2A3038 !important; color:white !important;">
+                        <span asp-validation-for="TotalAmount" class="text-danger"></span>
+                    </div>
+
+                    <!-- Created At -->
+                    <div class="form-group">
+                        <label asp-for="CreatedAt" class="control-label" style="color: white">Created At</label>
+                        <input asp-for="CreatedAt" type="date" class="form-control" style="color: white" />
+                        <span asp-validation-for="CreatedAt" class="text-danger"></span>
+                    </div>
+
+                    <!-- STATUS (LAST FIELD) -->
+                    <div class="form-group">
+                        <label asp-for="Status" class="control-label" style="color: white">Status</label>
+                        <select asp-for="Status" class="form-control" style="color: white">
+                            <option value="Paid" style="color: white">Paid</option>
+                            <option value="Pending" style="color: white">Pending</option>
+                        </select>
+                        <span asp-validation-for="Status" class="text-danger"></span>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary mr-2">Update</button>
+                        <a asp-action="ShowPayments" class="btn btn-dark">Cancel</a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+
+        // Function to fill input fields based on selected service
+        function fillServiceDetails(csId) {
+            if(csId) {
+                $.ajax({
+                    url: '/Payment/GetClientServiceDetails',
+                    type: 'GET',
+                    data: { id: csId },
+                    success: function(data) {
+                        if(data) {
+                            $("#EmployeesUsed").val(data.employeesUsed).prop("readonly", true);
+                            $("#TotalDays").val(data.totalDays).prop("readonly", true);
+                            $("#RatePerDay").val(data.ratePerDay).prop("readonly", true);
+                            $("#TotalAmount").val(data.totalAmount).prop("readonly", true);
+                        }
+                    }
+                });
+            } else {
+                // Clear fields
+                $("#EmployeesUsed, #TotalDays, #RatePerDay, #TotalAmount").val('').prop("readonly", true);
+            }
+        }
+
+        // Trigger when ClientService changes
+        $("#ClientServiceId").change(function() {
+            var csId = $(this).val();
+            fillServiceDetails(csId);
+        });
+
+        // Trigger when Client changes
+        $("#ClientId").change(function() {
+            var clientId = $(this).val();
+
+            // Clear service dropdown & fields
+            $("#ClientServiceId").val('');
+            fillServiceDetails(null);
+
+            // Optional: repopulate service dropdown via AJAX
+            if(clientId) {
+                $.ajax({
+                    url: '/Payment/GetServicesByClient', // Create this action
+                    type: 'GET',
+                    data: { clientId: clientId },
+                    success: function(services) {
+                        var options = '<option value="">-- Select Service --</option>';
+                        $.each(services, function(i, s) {
+                            options += '<option value="'+s.ClientServiceId+'">'+s.DisplayName+'</option>';
+                        });
+                        $("#ClientServiceId").html(options);
+                    }
+                });
+            }
+        });
+
+        // On Edit: populate existing service details automatically
+        var existingCsId = $("#ClientServiceId").val();
+        if(existingCsId) {
+            fillServiceDetails(existingCsId);
+        }
+    });
+</script>

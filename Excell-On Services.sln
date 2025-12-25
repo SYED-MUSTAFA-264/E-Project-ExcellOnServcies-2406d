@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36518.9 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Excell-On Services", "Excell-On Services.csproj", "{EBDE2146-0A12-445E-A3B2-6FD511897884}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{EBDE2146-0A12-445E-A3B2-6FD511897884}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EBDE2146-0A12-445E-A3B2-6FD511897884}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EBDE2146-0A12-445E-A3B2-6FD511897884}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EBDE2146-0A12-445E-A3B2-6FD511897884}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {046B485B-C288-4AE9-915C-E8EAB48B839F}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,74 @@
+﻿@model Excell_On_Services.Models.ClientProduct
+
+@{
+    ViewData["Title"] = "Edit Client Product";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h1 class="text-center mb-4">Edit Client Product</h1>
+
+<div class="row justify-content-center">
+    <div class="col-md-9 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Update Product Details</h4>
+
+                <form asp-action="EditClientProducts" method="post" class="forms-sample">
+                    <input type="hidden" asp-for="ClientProductId" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                    <!-- Client Dropdown -->
+                    <div class="form-group">
+                        <label asp-for="ClientId" class="control-label" style="color: white">Select Client</label>
+                        <select asp-for="ClientId" class="form-control" asp-items="ViewBag.ClientId" style="color: white">
+                            <option value="" style="color: white">-- Select Client --</option>
+                        </select>
+                        <span asp-validation-for="ClientId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Product Name -->
+                    <div class="form-group">
+                        <label asp-for="ProductName" class="control-label" style="color: white">Product Name</label>
+                        <input asp-for="ProductName" class="form-control" placeholder="Enter product name" style="color: white" />
+                        <span asp-validation-for="ProductName" class="text-danger"></span>
+                    </div>
+
+                    <!-- Product Description -->
+                    <div class="form-group">
+                        <label asp-for="ProductDescription" class="control-label" style="color: white">Product Description</label>
+                        <input asp-for="ProductDescription" class="form-control" placeholder="Enter product description" style="color: white" />
+                        <span asp-validation-for="ProductDescription" class="text-danger"></span>
+                    </div>
+
+                    <!-- Product Type -->
+                    <div class="form-group">
+                        <label asp-for="ProductType" class="control-label" style="color: white">Product Type</label>
+                        <input asp-for="ProductType" class="form-control" placeholder="Enter product type" style="color: white" />
+                        <span asp-validation-for="ProductType" class="text-danger"></span>
+                    </div>
+
+                    <!-- Created At -->
+                    <div class="form-group">
+                        <label asp-for="CreatedAt" class="control-label" style="color: white">Created At</label>
+                        <input asp-for="CreatedAt" type="date" class="form-control" style="color: white" />
+                        <span asp-validation-for="CreatedAt" class="text-danger"></span>
+                    </div>
+
+                    <!-- Updated At -->
+                    <div class="form-group">
+                        <label asp-for="UpdatedAt" class="control-label" style="color: white">Updated At</label>
+                        <input asp-for="UpdatedAt" type="date" class="form-control" style="color: white" />
+                        <span asp-validation-for="UpdatedAt" class="text-danger"></span>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary mr-2">Update</button>
+                        <a asp-action="ShowClientProduct" class="btn btn-dark">Cancel</a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

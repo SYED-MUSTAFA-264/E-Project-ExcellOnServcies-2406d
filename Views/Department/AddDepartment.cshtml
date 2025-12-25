@@ -1,0 +1,46 @@
+﻿@model Excell_On_Services.Models.Departments
+
+@{
+    ViewData["Title"] = "AddDepartment";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h1 style="text-align: center; margin-bottom: 20px;">Add New Department</h1>
+
+<div class="row justify-content-center">
+    <div class="col-md-9 grid-margin stretch-card" style="height: 350px;">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Add Department</h4>
+                <p class="card-description">Fill in the department details</p>
+
+                <form asp-action="AddDepartment" class="forms-sample">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                    <div class="form-group">
+                        <label asp-for="DepartmentName" class="control-label" style="color: white;">Department Name</label>
+
+                        <select asp-for="DepartmentName" class="form-control" style=" color: white;">
+                            <option value="" style="color: white;">-- Select Department --</option>
+                            <option value="HR Management">HR Management</option>
+                            <option value="Administration">Administration</option>
+                            <option value="Service">Service</option>
+                            <option value="Training">Training</option>
+                            <option value="Internet Security">Internet Security</option>
+                            <option value="Auditors">Auditors</option>
+
+                        </select>
+
+                        <span asp-validation-for="DepartmentName" class="text-danger"></span>
+                    </div>
+
+                    <!-- Buttons -->
+                    <button type="submit" class="btn btn-primary mr-2">Save</button>
+                    <a asp-action="Index" class="btn btn-dark">Cancel</a>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>

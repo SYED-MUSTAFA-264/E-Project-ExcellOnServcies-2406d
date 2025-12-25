@@ -1,0 +1,335 @@
+﻿@model IEnumerable<Excell_On_Services.Models.Employee>
+
+@{
+    ViewData["Title"] = "Employee Wise Report";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    .daily-report-container {
+        padding: 30px;
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+        min-height: 100vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: #ffffff;
+    }
+
+    .report-header {
+        background: linear-gradient(135deg, #2c2c2c 0%, #3a3a3a 100%);
+        border-radius: 16px;
+        padding: 30px;
+        margin-bottom: 40px;
+        border: 1px solid #404040;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        text-align: center;
+    }
+
+    .report-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #ffffff;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    }
+
+        .report-title i {
+            font-size: 2rem;
+            color: #ffffff;
+            opacity: 0.9;
+        }
+
+    .report-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+    }
+
+    @@media (max-width: 1199px) {
+        .report-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .report-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .payment-card {
+        background: linear-gradient(145deg, #2a2a2a 0%, #353535 100%);
+        border-radius: 16px;
+        padding: 0;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+        border: 1px solid #404040;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        backdrop-filter: blur(10px);
+        opacity: 0;
+        animation: slideInUp 0.6s ease-out forwards;
+    }
+
+        .payment-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+            transition: left 0.6s ease;
+            z-index: 1;
+        }
+
+        .payment-card:hover::before {
+            left: 100%;
+        }
+
+        .payment-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4),0 0 30px rgba(255,255,255,0.1), inset 0 1px 0 rgba(255,255,255,0.1);
+            border-color: #555;
+        }
+
+    .card-header {
+        padding: 25px 25px 15px;
+        border-bottom: 1px solid #404040;
+    }
+
+    .client-name {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 12px;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+    }
+
+    .card-body {
+        padding: 20px 25px;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid #404040;
+    }
+
+    .info-label {
+        font-size: 0.95rem;
+        color: #ccc;
+        font-weight: 500;
+    }
+
+    .info-value {
+        font-size: 1rem;
+        color: #fff;
+        font-weight: 600;
+    }
+
+    /* Assignments Styles */
+    .assignments-block {
+        padding-top: 15px;
+        border-bottom: 1px solid #404040;
+    }
+
+    .assignments-list {
+        padding-left: 15px;
+        margin-top: 10px;
+        list-style: none;
+    }
+
+        .assignments-list li {
+            background: linear-gradient(145deg, #2e2e2e, #3a3a3a);
+            border: 1px solid #404040;
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+            transition: 0.3s;
+        }
+
+            .assignments-list li:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+            }
+
+    .card-footer {
+        padding: 20px 25px 25px;
+        border-top: 1px solid #404040;
+        text-align: center;
+    }
+
+    .status-label {
+        display: block;
+        font-size: 0.85rem;
+        color: #ccc;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: 500;
+    }
+
+    /* Status buttons for assignments */
+    .status-value {
+        display: inline-block;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border: 1px solid transparent;
+        color: #fff;
+        transition: all 0.3s ease;
+    }
+
+    .status-active {
+        background-color: #28a745; /* green */
+        color: white;
+        padding: 2px 8px;
+        border-radius: 4px;
+    }
+
+    .status-inactive {
+        background-color: #ffc107; /* yellow */
+        color: black;
+        padding: 2px 8px;
+        border-radius: 4px;
+    }
+
+    /* Different colors based on status */
+    .status-completed {
+        background: linear-gradient(45deg, #1f3a4a, #2a4f5f); /* Darker gradient */
+        border-color: #2e5a72; /* Darker border */
+        color: #ffffff;
+    }
+
+    .status-assigned {
+        background: linear-gradient(45deg,#2d5a2d,#3a7a3a);
+        border-color: #4a8a4a;
+    }
+
+    .status-pending {
+        background: linear-gradient(45deg,#aa7a2d,#cc9a3a);
+        border-color: #bb8a4a;
+    }
+
+    @@keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(50px) scale(0.9);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+</style>
+
+<div class="daily-report-container">
+    <div class="report-header">
+        <h1 class="report-title"><i class="fas fa-user-tie"></i> Employee Wise Report</h1>
+    </div>
+
+    <div class="report-grid">
+        @foreach (var emp in Model)
+        {
+            <div class="payment-card">
+                <div class="card-header">
+                    <h5 class="client-name">@emp.User.UserName</h5>
+                </div>
+
+                <div class="card-body">
+                    <div class="info-row"><span class="info-label">Department:</span> <span class="info-value">@emp.Department.DepartmentName</span></div>
+                    <div class="info-row"><span class="info-label">Service:</span> <span class="info-value">@emp.Service.ServiceName</span></div>
+                    <div class="info-row"><span class="info-label">Designation:</span> <span class="info-value">@emp.Designation</span></div>
+                    <div class="info-row"><span class="info-label">Salary:</span> <span class="info-value">@emp.Salary.ToString("C")</span></div>
+                    <div class="info-row">
+                        <span class="info-label">Status:</span>
+                        <span class="info-value">
+                            <span class="status-value @(emp.Status.Trim().ToLower() == "active" ? "status-active" : "status-inactive")">
+                                @emp.Status
+                            </span>
+                        </span>
+                    </div>
+
+                    <!-- Assignments Section -->
+                    <div class="assignments-block" style="margin-top:15px;">
+                        <div class="info-row" style="font-weight:700;">Assignments:</div>
+
+                        @if (emp.EmployeeAssignments.Count == 0)
+                        {
+                            <div class="info-row"><span class="info-value">No Assignments</span></div>
+                        }
+                        else
+                        {
+                            @foreach (var a in emp.EmployeeAssignments)
+                            {
+                                <div class="info-row">
+                                    <span class="info-label">Client:</span>
+                                    <span class="info-value">@a.Client.ClientName</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">Service:</span>
+                                    <span class="info-value">@a.ClientService.Service.ServiceName</span>
+                                </div>
+                              
+                                <div class="info-row">
+                                    <span class="info-label">Assigned At:</span>
+                                    <span class="info-value">@a.AssignedAt.ToString("yyyy-MM-dd")</span>
+                                </div>
+                            
+                                <div class="info-row">
+                                    <span class="info-label">Status:</span>
+                                    <span class="info-value">
+                                        <span class="status-value status-@a.Status.Trim().ToLower().Replace(" ", "-")">
+                                            @a.Status
+                                        </span>
+                                    </span>
+                                </div>
+
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animate cards when they enter the viewport
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting){
+                    entry.target.style.animationPlayState = 'running';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        // Observe all payment cards
+        document.querySelectorAll('.payment-card').forEach(card => {
+            observer.observe(card);
+        });
+
+        // Hover effect for cards
+        document.querySelectorAll('.payment-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-8px) scale(1.02)';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+    });
+</script>

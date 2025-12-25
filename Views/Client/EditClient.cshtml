@@ -1,0 +1,82 @@
+﻿@model Excell_On_Services.Models.Client
+
+@{
+    ViewData["Title"] = "EditClient";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h1 class="text-center mb-4">Edit Client</h1>
+
+<div class="row justify-content-center">
+    <div class="col-md-9 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Update Client Details</h4>
+
+                <form asp-action="EditClient" method="post" class="forms-sample">
+                    <input type="hidden" asp-for="ClientId" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                    <!-- Client Name -->
+                    <div class="form-group">
+                        <label asp-for="ClientName" class="control-label" style="color: white"></label>
+                        <input asp-for="ClientName" class="form-control" placeholder="Enter client name" style="color: white" />
+                        <span asp-validation-for="ClientName" class="text-danger"></span>
+                    </div>
+
+                    <!-- Address -->
+                    <div class="form-group">
+                        <label asp-for="Address" class="control-label" style="color: white"></label>
+                        <input asp-for="Address" class="form-control" placeholder="Enter address" style="color: white" />
+                        <span asp-validation-for="Address" class="text-danger"></span>
+                    </div>
+
+                    <!-- Contact Person -->
+                    <div class="form-group">
+                        <label asp-for="ContactPerson" class="control-label" style="color: white"></label>
+                        <input asp-for="ContactPerson" class="form-control" placeholder="Enter contact person" style="color: white" />
+                        <span asp-validation-for="ContactPerson" class="text-danger"></span>
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="form-group">
+                        <label asp-for="Phone" class="control-label" style="color: white"></label>
+                        <input asp-for="Phone" class="form-control" placeholder="Enter phone number" style="color: white" />
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+                    </div>
+
+                    @* <!-- Email -->
+                    <div class="form-group">
+                        <label asp-for="Email" class="control-label" style="color: white"></label>
+                        <input asp-for="Email" class="form-control" placeholder="Enter email" style="color: white" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div> *@
+
+                    <!-- Type Of Business -->
+                    <div class="form-group">
+                        <label asp-for="TypeOfBusiness" class="control-label" style="color: white"></label>
+                        <input asp-for="TypeOfBusiness" class="form-control" placeholder="Enter type of business" style="color: white" />
+                        <span asp-validation-for="TypeOfBusiness" class="text-danger"></span>
+                    </div>
+
+                    <!-- Status Dropdown -->
+                    <div class="form-group">
+                        <label asp-for="Status" class="control-label" style="color: white"></label>
+                        <select asp-for="Status" class="form-control" style="color: white">
+                            <option value="Active" selected style="color: white">Active</option>
+                            <option value="Inactive" style="color: white">Inactive</option>
+                        </select>
+                        <span asp-validation-for="Status" class="text-danger"></span>
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary mr-2">Update</button>
+                        <a asp-action="ShowClient" class="btn btn-dark">Cancel</a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>

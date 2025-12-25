@@ -1,0 +1,101 @@
+﻿@model Excell_On_Services.Models.Employee
+
+@{
+    ViewData["Title"] = "Add Employee";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h1 style="text-align: center; margin-bottom: 20px;">Add New Employee</h1>
+
+<div class="row justify-content-center">
+    <div class="col-md-9 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Add Employee</h4>
+                <p class="card-description">Fill in the employee details</p>
+
+                <form asp-action="AddEmployees" method="post" class="forms-sample">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                    <!-- User -->
+                    <div class="form-group">
+                        <label asp-for="UserId" class="control-label" style="color: white">Select User</label>
+                        <select asp-for="UserId" class="form-control" asp-items="ViewBag.UserId" style="color: white">
+                            <option value="" style="color: white">-- Select User --</option>
+                        </select>
+                        <span asp-validation-for="UserId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Department -->
+                    <div class="form-group">
+                        <label asp-for="DepartmentId" class="control-label" style="color: white">Select Department</label>
+                        <select asp-for="DepartmentId" class="form-control" asp-items="ViewBag.DepartmentId" style="color: white">
+                            <option value="" style="color: white">-- Select Department --</option>
+                        </select>
+                        <span asp-validation-for="DepartmentId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Service -->
+                    <div class="form-group">
+                        <label asp-for="ServiceId" class="control-label" style="color: white">Select Service</label>
+                        <select asp-for="ServiceId" class="form-control" asp-items="ViewBag.ServiceId" style="color: white">
+                            <option value="" style="color: white">-- Select Service --</option>
+                        </select>
+                        <span asp-validation-for="ServiceId" class="text-danger"></span>
+                    </div>
+
+                    <!-- Designation -->
+                    <div class="form-group">
+                        <label asp-for="Designation" class="control-label"style="color: white">Designation</label>
+                        <input asp-for="Designation" class="form-control white-placeholder" placeholder="Enter designation" style="color: white">
+
+                        <span asp-validation-for="Designation" class="text-danger"></span>
+                    </div>
+
+                    <!-- Salary -->
+                    <div class="form-group">
+                        <label asp-for="Salary" class="control-label" style="color: white">Salary</label>
+                        <input asp-for="Salary" class="form-control" placeholder="Enter salary" style="color: white">
+                        <span asp-validation-for="Salary" class="text-danger"></span>
+                    </div>
+
+                    <!-- Joining Date -->
+                    <div class="form-group">
+                        <label asp-for="JoiningDate" class="control-label" style="color: white">Joining Date</label>
+                        <input asp-for="JoiningDate" type="date" class="form-control" style="color: white">
+                        <span asp-validation-for="JoiningDate" class="text-danger"></span>
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="form-group">
+                        <label asp-for="Phone" class="control-label" style="color: white">Phone</label>
+                        <input asp-for="Phone" class="form-control" placeholder="Enter phone number" style="color: white">
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+                    </div>
+
+                    <!-- Address -->
+                    <div class="form-group">
+                        <label asp-for="Address" class="control-label" style="color: white">Address</label>
+                        <textarea asp-for="Address" class="form-control" placeholder="Enter address" style="color: white"></textarea>
+                        <span asp-validation-for="Address" class="text-danger"></span>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="form-group">
+                        <label asp-for="Status" class="control-label" style="color: white">Status</label>
+                        <select asp-for="Status" class="form-control" style="color: white">
+                            <option value="Active" selected style="color: white">Active</option>
+                            <option value="Inactive" style="color: white">Inactive</option>
+                        </select>
+                        <span asp-validation-for="Status" class="text-danger"></span>
+                    </div>
+
+                    <!-- Buttons -->
+                    <button type="submit" class="btn btn-primary mr-2">Save</button>
+                    <a asp-action="ShowEmployees" class="btn btn-dark">Cancel</a>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>

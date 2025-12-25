@@ -1,0 +1,88 @@
+﻿@model Excell_On_Services.Models.Complaint
+
+@{
+    ViewData["Title"] = "EditComplaint";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    select:disabled, input[readonly], textarea[readonly] {
+        cursor: default; 
+        user-select: none; 
+    }
+
+    
+
+    .form-control {
+        color: white !important;
+    }
+</style>
+
+<h1 class="text-center mb-4">Edit Complaint</h1>
+
+<div class="row justify-content-center">
+    <div class="col-md-9 grid-margin stretch-card">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="card-title">Update Complaint Details</h4>
+                <form asp-action="EditComplaint" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                    <input type="hidden" asp-for="TicketId" />
+
+                    <!-- Title -->
+                    <div class="form-group">
+                        <label asp-for="Title" class="control-label">Title</label>
+                        <input asp-for="Title" class="form-control" readonly style="background-color:#2A3038 !important; color:white !important;">
+                    </div>
+
+                    <!-- Description -->
+                    <div class="form-group">
+                        <label asp-for="Description" class="control-label">Description</label>
+                        <textarea asp-for="Description" class="form-control" readonly style="background-color:#2A3038 !important; color:white !important;"></textarea>
+                    </div>
+
+                    <!-- Priority -->
+                    <div class="form-group">
+                        <label asp-for="Priority" class="control-label">Priority</label>
+                        <input asp-for="Priority" class="form-control" readonly style="background-color:#2A3038 !important; color:white !important;">
+                    </div>
+
+                    <!-- Status -->
+                    <div class="form-group">
+                        <label asp-for="Status" class="control-label">Status</label>
+                        <select asp-for="Status" class="form-control">
+                            <option value="Pending" selected="@(Model.Status == "Pending")">Pending</option>
+                            <option value="Resolved" selected="@(Model.Status == "Resolved")">Resolved</option>
+                        </select>
+                    </div>
+
+                    <!-- Created At -->
+                    <div class="form-group">
+                        <label asp-for="CreatedAt" class="control-label">Created At</label>
+                        <input asp-for="CreatedAt" class="form-control" readonly style="background-color:#2A3038 !important; color:white !important;">
+                    </div>
+
+                    <!-- Resolved At -->
+                    <div class="form-group">
+                        <label asp-for="ResolvedAt" class="control-label">Resolved At</label>
+                        <input asp-for="ResolvedAt" class="form-control" type="datetime-local" />
+                    </div>
+
+                    <!-- Employee -->
+                    <div class="form-group">
+                        <label class="control-label">Employee</label>
+                        <input type="text" class="form-control" value="@(Model.Employee?.User?.UserName ?? "N/A")" readonly style="background-color:#2A3038 !important; color:white !important;">
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="form-group mt-3">
+                        <input type="submit" value="Save" class="btn btn-primary" />
+                        <a asp-action="AdminComplaints" class="btn btn-dark">Cancel</a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
